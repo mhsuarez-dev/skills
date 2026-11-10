@@ -61,6 +61,7 @@ Criterio operativo: *¿Se podría retomar este trabajo mañana solo con el promp
   4. **Lista de tests (obligatoria antes de escribir cualquier test)**: Expectativas derivadas de criterios y contrato, jamás de la implementación.  
      - *Riesgo bajo/medio (Nivel B)*: Turno N presenta la lista completa en texto (nombre \+ qué verifica \+ qué fallo detecta); Turno N+1 lanza selección múltiple con identificadores cortos.  
      - *Riesgo alto (Nivel A)*: Aprobación test por test (Turno N explicación → Turno N+1 pregunta nativa por cada test).  
+     - *Pasada adversarial (Tests formales o Nivel A)*: Antes de presentar la lista, el `coordinador` encarga a un subagente con contexto fresco (que no participó en el diseño; recibe solo criterios, contrato y `tasks/<feature>.md`) la generación de casos adversariales según `references/personas-adversariales.md`. El `tester` filtra los casos: los derivables de criterios y contrato entran en la lista con marca `ADV` y siguen esta misma secuencia de aprobación; los que exijan comportamiento no definido se registran como hallazgo y vuelven a los pasos 2–3 de esta fase, jamás se convierten en test inventando el resultado esperado.  
 - **Registro de trazabilidad**: Completa la tabla `criterio ↔ verificación` en `tasks/<feature>.md` (insumo de la puerta `G4`).
 
 ## Fase 5 — Implementar por Bloques (Secuencial)

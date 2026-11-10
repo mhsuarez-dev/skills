@@ -250,6 +250,7 @@ commandExecutionPolicy: auto
   3. Antes de ejecutar nada, crea el **commit ancla** (`test: <bloque>`) verificando con `git show --name-only` que incluya **únicamente archivos de test**.  
   4. Ejecuta la **primera corrida (ROJO)** invocando solo los archivos del bloque (`vitest run <archivos>`, jamás en modo watch ni la suite entera; si requieres incluir tests de módulos compartidos, declara antes cuántos son para que el `coordinador` autorice). Pega la salida cruda. Si pasa en verde sin implementación, repórtalo como **incidente (verde sin rojo)**.  
   5. Tras la implementación del `trabajador`, ejecuta el **VERDE oficial** sobre el mismo conjunto de tests y, si toca UI web, el **recorrido funcional con Playwright** (`--reporter=list`, guardando capturas en `docs/evidencias-tests/` y comprobando 0 errores de consola). Entrega todas las salidas crudas al `coordinador`.
+  - **Tests adversariales (`ADV`)**: Cuando el encargo lo indique, la lista aprobada incluye tests marcados `ADV` procedentes de la pasada adversarial de la Fase 4 (`references/personas-adversariales.md`). Se escriben, se congelan en el mismo commit ancla y corren en el mismo rojo y verde oficiales que el resto del bloque, sin trato distinto.
 
 ---
 
