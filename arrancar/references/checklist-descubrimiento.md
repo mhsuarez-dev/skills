@@ -27,6 +27,7 @@ Dominios obligatorios de la entrevista. Cada dominio cierra como `CONFIRMADO` / 
 
 - **Dentro de v1**: Mínimo indispensable para la primera versión usable.  
 - **Fuera de alcance**: Exclusiones explícitas para proteger contra sobreingeniería.  
+- **Pregunta de reuso (obligatoria, con respuesta escrita en esta sección)**: «¿Qué parte de este alcance se resuelve con lo que ya existe — código, librerías o servicios — sin escribir código nuevo?». Su respuesta alimenta Dentro/Fuera de v1.  
 - **Hitos previstos**: Conjuntos coherentes de cierre (ej. prototipo usable, v1 completa). Cada hito (nombre \+ features \+ criterio de «listo») se valida como una unidad en su propia pregunta dentro de la secuencia.
 
 ## 5\. Funcionalidades → Backlog Vertical (Nivel B)

@@ -52,11 +52,13 @@ Recorre `references/checklist-descubrimiento.md` saltando solo lo que genuinamen
 3. 1\. Problema y usuarios · 2\. Éxito observable y criterio de fracaso · 3\. Presupuesto e infraestructura (verificar precios vigentes con `explorador`/web; nunca asumir gratuidad) · 4\. Alcance v1, fuera de alcance e hitos previstos · 5\. Backlog de historias verticales de 1 línea (la \#1 es siempre el esqueleto mínimo funcional, indicando qué aprenderá el usuario al construir cada bloque) · 6\. Decisiones caras de revertir · 7\. Restricciones, conectividad (offline, gama baja, cortes) y accesibilidad · 8\. Seguridad obligatoria (Security by Design/Default \+ privacidad ante IA/terceros) · 9\. Datos e integraciones (nivel conceptual) · 10\. Identidad visual (`CON MATERIAL` / `SIN MATERIAL` / `PENDIENTE DE ENTREGA` / `NO APLICA`; se delega a `/marca`).  
 - **Aplicación de la regla de preguntas**: Si un bloque agrupa 3+ decisiones importantes o una lista de 3+ ítems para selección múltiple (ej. backlog, alcance v1 o señales de éxito), usa los 2 turnos (Turno N explicación cerrando con *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»* → Turno N+1 herramienta nativa). Si solo quedan 1 o 2 preguntas puntuales en un paso, hazlas directo en el chat en el mismo turno.  
 - **Revisión alcance vs. presupuesto**: Antes del checkpoint, contrasta todo el alcance v1 contra el presupuesto y, si algún ítem lo excede, propón recortar, postergar o sustituir.
+- **Pregunta de reuso**: antes del checkpoint, responde por escrito la pregunta de reuso de la sección 4 del checklist y registra su respuesta en la PRD.
 
 ### 3\. Checkpoint humano (en 2 turnos si hay 3+ bloques/ítems a aprobar)
 
 - **Turno N (Solo texto)**: Lista el desglose completo de ítems por dominio con su estado (`CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`) y cierra con: **«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»**.  
 - **Turno N+1**: Aprobación con herramienta nativa (si son 3+ ítems en selección múltiple) o respuesta en chat.
+- **Prueba de parafraseo (Lector Ingenuo)**: antes del Turno N, un subagente con contexto fresco — recibe solo el desglose del checkpoint, sin la conversación — intenta parafrasear cada ítem, con el mandato del Lector Ingenuo de `trabajar/references/personas-adversariales.md` adaptado a ítems de descubrimiento. El ítem que no pueda parafrasear entra al Turno N marcado `AMBIGUO`, con la pregunta exacta que lo desambiguaría, y no pasa a aprobación sin resolverla.
 
 ### 4\. Generación de artefactos (Capa 3\)
 
@@ -67,6 +69,7 @@ Con el checkpoint aprobado, escribe:
 - `MEMORY.md` (desde `templates/memory-template.md`, espejo de versión/fase, cambios sin publicar e hitos diferidos).  
 - `tasks/.gitkeep` (directorio para futuras features sustanciales).  
 - Archivo del agente **`coordinador`** del proyecto, instanciado desde `trabajar/references/agent-template.md` en el formato nativo del entorno.
+- **Revisión fresca de la PRD**: generada la PRD, encarga su revisión a un subagente con contexto fresco según `references/revision-fresca-prd.md` y conserva los hallazgos para el reporte de cierre.
 
 ### 5\. Reporte de cierre
 
