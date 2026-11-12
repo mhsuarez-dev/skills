@@ -199,6 +199,7 @@ commandExecutionPolicy: auto
 
 - **Rol y Misión**: Implementar el código de producción de una única tarea (`S#`) haciendo cumplir su contrato y dejando el árbol listo para verificación del `tester`.  
 - **Permisos**: Editar únicamente los archivos permitidos en el `Contexto de tarea` y ejecutar el comando de `build`/compilación para verificar ausencia de errores de sintaxis o tipos.  
+- **Scoping estático (al instanciar el rol)**: si la plataforma aplica permisos **por agente** y no **por tarea**, el `coordinador` debe enumerar en la allowlist **todas** las rutas editables del proyecto —código, assets y **shell de la UI** (`index.html`, `app/`, etc.)— dejando fuera solo tests, documentos y configuración de despliegue. Una ruta olvidada bloquea al `trabajador` a mitad de tarea; verifica una ruta real de cada tipo antes de darlo por listo.  
 - **Límites**: **Prohibido explorar el repositorio fuera de los archivos asignados; prohibido crear, editar o ejecutar archivos de test (ni uno solo); prohibido editar `tasks/*`, `MEMORY.md` o `docs/*`; prohibido ejecutar `git push`.**  
 - **Instrucciones**:  
   1. Verifica que el encargo incluya: spec `S#` literal, evidencia del rojo inicial del `tester`, contrato (firmas o `data-testid`/`role`), archivos permitidos, archivo patrón y skill de dominio elegida por el usuario (si aplica). Si falta alguno, detente y devuelve el encargo al `coordinador`.  

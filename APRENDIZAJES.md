@@ -41,7 +41,17 @@ Ubicación canónica: raíz de la suite (`<suite_root>/APRENDIZAJES.md`), junto 
 - **Destino**: `trabajar/references/agent-template.md`, `arrancar/templates/agents-template.md` y las 6 skills de la suite.  
 - **Alcance**: todos los proyectos
 
+### \[2026-11-12\] Allowlist estática incompleta al instanciar el `trabajador`
+
+- **Origen**: observado en proyecto eye-care  
+- **Qué pasó**: La plantilla define los permisos por `Contexto de tarea`, pero OpenCode los aplica por agente. Al traducir el contrato a una allowlist fija se enumeraron `src/`, `server/`, `shared/` y `public/`, omitiendo `index.html`, el shell de la UI que vive en la raíz del proyecto.  
+- **Costo**: El `trabajador` quedó bloqueado a mitad de una tarea de UI; hubo que diagnosticar, reabrir la configuración de agentes y volver a publicar.  
+- **Regla derivada**: Al instanciar permisos estáticos, enumerar todas las rutas editables (código, assets y shell de la UI) y verificar una ruta real de cada tipo antes de dar el rol por listo.  
+- **Destino**: `trabajar/references/agent-template.md` § 3.  
+- **Alcance**: todos los proyectos
+
 ## Reglas Promovidas (Punteros Activos para `/arrancar`)
 
 - **Regla ágil de preguntas (Chat directo 1–2 vs. Herramienta nativa en 2 turnos para 3+)**: Herramienta nativa en 2 turnos (cerrando el texto con *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*) solo para 3 o más decisiones importantes (`1/3`, `2/3`...) o selección múltiple de 3 o más opciones; las preguntas de 1 o 2 decisiones se formulan y responden directo en el chat. \-\> *Vive en: `trabajar/references/agent-template.md` y `arrancar/templates/agents-template.md`.*  
 - **Método de 3 Capas (Visión, Estructura, Requisitos) y Profesor Particular**: Aceptar ideas en bruto/divagaciones (Visión), mostrar qué aprende el usuario en cada paso de la estructura (Estructura) y explicar conceptos técnicos y el porqué del código como profesor particular (Requisitos). \-\> *Vive en: `trabajar/references/agent-template.md` y `arrancar/templates/agents-template.md`.*
+- **Scoping estático de permisos al instanciar agentes**: si la plataforma aplica permisos por agente y no por tarea, la allowlist debe enumerar todas las rutas editables (código, assets y shell de la UI) y excluir solo tests, documentos y configuración de despliegue; verificar una ruta real de cada tipo antes de dar el rol por listo. \-\> *Vive en: `trabajar/references/agent-template.md` § 3.*
