@@ -30,7 +30,7 @@ Verifica `git`, el runtime requerido (ej. Node/Python) y la disponibilidad de Co
 
 ### 2\. Propuesta de stack puntuada y elección por piezas
 
-1. **Investigación vigente**: Encarga al subagente `explorador` (creado bajo demanda desde `<suite_root>/trabajar/references/agent-template.md`; o directo solo si el entorno no soporta subagentes) verificar versiones estables/LTS actuales, compatibilidad y precios reales de hosting/servicios frente al presupuesto de la PRD. Prohibido usar datos de entrenamiento sin verificar.  
+1. **Investigación vigente**: Encarga al subagente `explorador` (creado al cerrar `/arrancar` desde `<suite_root>/trabajar/references/agent-template.md`; o directo solo si el entorno no soporta subagentes) verificar versiones estables/LTS actuales, compatibilidad y precios reales de hosting/servicios frente al presupuesto de la PRD. Prohibido usar datos de entrenamiento sin verificar.  
 2. **Presentación en turnos de texto separados**:  
    - **Turno A (Matriz, costos y qué aprenderás)**: Presenta las 2 o 3 combinaciones puntuadas sobre 60, costos verificados y explicación como **profesor particular** (qué función cumple cada pieza y qué aprenderá el usuario al trabajar con ese stack).  
    - **Turno B (Tabla de seguridad y preparación de elección)**: Presenta la tabla de seguridad por opción y explica las piezas del stack a decidir, cerrando el texto con: **«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»**.  

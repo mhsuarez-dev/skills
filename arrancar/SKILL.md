@@ -68,7 +68,7 @@ Con el checkpoint aprobado, escribe:
 - `AGENTS.md` (desde `templates/agents-template.md`, \~60 líneas, con mapa de contexto y reglas de `APRENDIZAJES.md`).  
 - `MEMORY.md` (desde `templates/memory-template.md`, espejo de versión/fase, cambios sin publicar e hitos diferidos).  
 - `tasks/.gitkeep` (directorio para futuras features sustanciales).  
-- Archivo del agente **`coordinador`** del proyecto, instanciado desde `trabajar/references/agent-template.md` en el formato nativo del entorno.
+- Archivos de los **5 agentes del proyecto** (`coordinador`, `explorador`, `trabajador`, `tester`, `revisor`), instanciados desde `trabajar/references/agent-template.md` en el formato nativo del entorno.
 - **Revisión fresca de la PRD**: generada la PRD, encarga su revisión a un subagente con contexto fresco según `references/revision-fresca-prd.md` y conserva los hallazgos para el reporte de cierre.
 
 ### 5\. Reporte de cierre

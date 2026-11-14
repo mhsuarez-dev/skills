@@ -2,8 +2,8 @@
 
 Definición agnóstica de plataforma de los **5 únicos roles de la suite** (`coordinador` \+ 4 subagentes). Al instanciar un rol, el agente traduce su plantilla al formato nativo del entorno (conservando el frontmatter YAML con `name`, `description` y herramientas de mínimo privilegio).
 
-- El **`coordinador`** se crea al cerrar `/arrancar`.  
-- Los **subagentes** (`explorador`, `trabajador`, `tester`, `revisor`) se crean **bajo demanda la primera vez que una tarea real los necesita**, reportando su creación.
+- Los **5 roles** (`coordinador`, `explorador`, `trabajador`, `tester`, `revisor`) se crean **juntos al cerrar `/arrancar`**, instanciados desde esta plantilla en el formato nativo del entorno y reportados en el reporte de cierre.  
+- Si un proyecto arrancado con una versión anterior de la suite carece de algún rol, el `coordinador` lo instancia desde esta plantilla la primera vez que una tarea lo necesita y lo reporta como **regularización** de ese proyecto.
 
 ## Resumen de Roles y Permisos
 
