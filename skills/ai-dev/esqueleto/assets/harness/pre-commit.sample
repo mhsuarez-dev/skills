@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# pre-commit.sample — Copiar a .git/hooks/pre-commit (chmod +x)
+STAGED=$(git diff --cached --name-only)
+
+if echo "$STAGED" | grep -Eq '(^|/)\.env($|\.)' && ! echo "$STAGED" | grep -Eq '\.env\.(example|sample|template)$'; then
+  echo "BLOQUEADO: intento de comitear archivo .env con secretos." >&2
+  exit 1
+fi
+
+if [ -f ".ai-dev-lock-tests" ]; then
+  TESTS=$(echo "$STAGED" | grep -E '(\.(test|spec)\.[a-zA-Z0-9]+$)|((^|/)(__tests__|tests|e2e)/)' || true)
+  if [ -n "$TESTS" ]; then
+    echo "BLOQUEADO (.ai-dev-lock-tests activo): no modifiques tests durante implementación: $TESTS" >&2
+    exit 1
+  fi
+fi
+
+exit 0

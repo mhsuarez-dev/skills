@@ -1,45 +1,51 @@
-# skills
+# skills (`beta v0.1.0`)
 
-Monorepo personal de skills y suites agnósticas de plataforma para agentes de IA.
+Monorepo agnóstico de plataforma compatible con **`skills.sh` (`npx skills add`)** y el estándar abierto **Agent Skills (`agentskills.io`)** para Antigravity, Claude Code, OpenCode, Codex y entornos compatibles.
+
+## Instalación Rápida (`skills.sh`)
+
+```bash
+# Instalar SOLO la suite completa ai-dev (las 6 skills juntas, sin PWA)
+npx skills add mhsuarez-dev/skills/skills/ai-dev
+
+# Instalar una skill individual (ej. PWA Assets Generator)
+npx skills add mhsuarez-dev/skills@pwa-assets-generator
+
+# Listar o instalar todo el monorepo (las 7 skills)
+npx skills add mhsuarez-dev/skills
+```
 
 ## Contenido del Monorepo
 
-| Carpeta | Tipo | Descripción | Documentación |
-| :------ | :--- | :---------- | :------------ |
-| [`ai-dev/`](./ai-dev/) | Suite (6 skills) | Suite **SKILLS-AI-DEV** para desarrollo ágil con agentes de IA (`/arrancar`, `/esqueleto`, `/trabajar`, `/revisar`, `/estado`, `/marca`), memoria global (`APRENDIZAJES.md`) y hoja de ruta (`V2.md`). | [ai-dev/README.md](./ai-dev/README.md) |
-| [`pwa-assets-generator/`](./pwa-assets-generator/) | Skill individual | Automatiza la limpieza de fondo blanco en logos y la generación de la suite completa de iconos PWA, favicons (`favicon.ico`, `16x16`, `32x32`, `apple-touch-icon`, `pwa-192`, `pwa-512`, `pwa-maskable`) y banner Open Graph (`1200x630`). | [pwa-assets-generator/SKILL.md](./pwa-assets-generator/SKILL.md) |
+| Ruta | Tipo | Descripción | Docs |
+| :--- | :--- | :--- | :--- |
+| [`skills/ai-dev/`](./skills/ai-dev/) | Suite (6 skills · `0.1.0-beta`) | Desarrollo ágil AI-Native (`/arrancar`, `/esqueleto`, `/trabajar`, `/revisar`, `/estado`, `/marca`) con arnés determinista, selección de modelos por rol y Micro-Tutor conciso. | [skills/ai-dev/README.md](./skills/ai-dev/README.md) |
+| [`skills/pwa-assets-generator/`](./skills/pwa-assets-generator/) | Skill individual | Limpieza de fondo blanco en logos y generación completa de iconos PWA, favicons y banner Open Graph (`1200x630`). | [SKILL.md](./skills/pwa-assets-generator/SKILL.md) |
+| [`evals/`](./evals/) | Validación y regresión | Suite de evals estáticas, pruebas unitarias del arnés (`guard-pretool.mjs`, `verificar-cierre`) y escenarios conductuales. | [check-suite.ps1](./evals/check-suite.ps1) |
 
 ## Estructura
 
 ```text
 skills/
 ├── README.md
-├── ai-dev/
-│   ├── README.md
-│   ├── APRENDIZAJES.md
-│   ├── V2.md
-│   ├── arrancar/
-│   ├── esqueleto/
-│   ├── estado/
-│   ├── marca/
-│   ├── revisar/
-│   └── trabajar/
-└── pwa-assets-generator/
-    ├── SKILL.md
-    ├── references/
-    │   └── pwa_standards.md
-    └── scripts/
-        └── generate_assets.ps1
+├── V2.md
+├── evals/
+│   ├── check-suite.ps1
+│   └── suite-evals.json
+└── skills/
+    ├── ai-dev/
+    │   ├── README.md
+    │   ├── arrancar/
+    │   ├── esqueleto/
+    │   ├── estado/
+    │   ├── marca/
+    │   ├── revisar/
+    │   └── trabajar/
+    └── pwa-assets-generator/
 ```
 
-## Instalación
+## Verificación del Repositorio
 
-### Suite `ai-dev`
-
-1. Copiar las carpetas `arrancar/`, `esqueleto/`, `trabajar/`, `revisar/`, `estado/` y `marca/` desde `ai-dev/` al directorio de skills de tu entorno agéntico.
-2. Copiar `ai-dev/APRENDIZAJES.md` en la raíz del directorio de skills (`<suite_root>/APRENDIZAJES.md`), junto a las carpetas de las skills.
-3. Conservar intactas las subcarpetas `references/` y `templates/` dentro de cada skill.
-
-### Skill `pwa-assets-generator`
-
-1. Copiar la carpeta `pwa-assets-generator/` completa (incluyendo `references/` y `scripts/`) al directorio de skills de tu entorno agéntico.
+```powershell
+powershell -ExecutionPolicy Bypass -File evals/check-suite.ps1
+```

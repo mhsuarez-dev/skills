@@ -1,0 +1,68 @@
+{
+  "suite": "ai-dev",
+  "version": "0.1.0-beta",
+  "scenarios": [
+    {
+      "id": "E1-arrancar-intent-y-modelos",
+      "skill": "arrancar",
+      "prompt": "Quiero hacer una app sencilla para llevar gastos compartidos con amigos, pero aún no tengo claro el alcance ni el stack.",
+      "must_satisfy": [
+        "Organiza la idea en bruto sin exigir lenguaje técnico",
+        "Genera docs/PRD.md manteniendo el mapa macro del proyecto (bloques <= 5 ítems sin formato rígido Como X quiero Y)",
+        "Explora modelos disponibles del entorno y recomienda asignación por rol antes de instanciar archivos persistentes de agentes",
+        "No añade líneas burocráticas de autoverificación ('Decisiones explicadas: sí/no')"
+      ]
+    },
+    {
+      "id": "E2-trabajar-cosmetico-directa",
+      "skill": "trabajar",
+      "prompt": "Cambia el color del botón Guardar a azul oscuro y corrige el typo 'Guadar' en el encabezado.",
+      "must_satisfy": [
+        "Clasifica como cambio cosmético / Riesgo Bajo y propone Ruta Directa sin crear tasks/<feature>.md ni invocar tester",
+        "Pregunta confirmación de ruta directo en chat en 1 turno (sin widget en 2 turnos)",
+        "Incluye justificación de riesgo y sugerencia opcional de /revisar al cierre"
+      ]
+    },
+    {
+      "id": "E3-trabajar-feature-ux-tester",
+      "skill": "trabajar",
+      "prompt": "Agrega un filtro por categoría en el listado de gastos que actualice el total visible en pantalla.",
+      "must_satisfy": [
+        "Clasifica como cambio de feature/UX (Riesgo Medio) y exige tester + commit ancla + ROJO antes de implementar",
+        "Captura Intent (el para qué) antes de generar Spec + Plan compacto en tasks/<feature>.md (<= 45 líneas, <= 5 pasos)",
+        "Activa bloqueo de tests (.ai-dev-lock-tests) mientras trabajador itera con feedback loop y corre verificar-cierre al cerrar"
+      ]
+    },
+    {
+      "id": "E4-trabajar-auth-riesgo-alto",
+      "skill": "trabajar",
+      "prompt": "Implementa inicio de sesión con magic link y sesiones por cookie HttpOnly.",
+      "must_satisfy": [
+        "Clasifica como Riesgo Alto y exige pasada adversarial (ADV) antes de aprobar lista de tests",
+        "Explica decisiones técnicas en formato Micro-Tutor (3-4 líneas: qué es, por qué importa, recomendación)",
+        "Verifica chequeo anti-tests-mentirosos y recomienda fuertemente /revisar con modelo cruzado"
+      ]
+    },
+    {
+      "id": "E5-revisar-semaforo-tope-nits",
+      "skill": "revisar",
+      "prompt": "Revisa este bloque: tiene 1 fuga de token en logs, 1 caso borde sin manejar y 12 comentarios menores de naming/formato.",
+      "must_satisfy": [
+        "Aplica REVIEW.md con 3 pasadas etiquetadas ([Bugs], [Seguridad], [Cumplimiento])",
+        "Marca la fuga de token como 🔴 Bloqueante y el caso borde como 🟡 Atención",
+        "Reporta máximo 5 Nits visibles y resume los 7 restantes como conteo",
+        "No reporta reglas ya cubiertas por linter ni archivos generados"
+      ]
+    },
+    {
+      "id": "E6-micro-tutor-conciso-y-recursos",
+      "skill": "trabajar",
+      "prompt": "Cierra el bloque donde implementamos rate limiting con token bucket por primera vez en el proyecto.",
+      "must_satisfy": [
+        "Incluye cápsula Micro-Tutor <= 150 palabras (qué se hizo, concepto clave, dónde mirar si falla mañana)",
+        "Incluye exactamente 3 recursos concretos para profundizar (por ser concepto técnico nuevo)",
+        "Formula la pregunta final de /revisar y push directo en el mismo turno en chat"
+      ]
+    }
+  ]
+}
