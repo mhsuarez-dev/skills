@@ -45,8 +45,10 @@ $reviewTplLines = (Get-Content (Join-Path $aiDevRoot "revisar\assets\review-temp
 Assert-Check "review-template.md <= 25 líneas" ($reviewTplLines -le 25) "$reviewTplLines líneas"
 
 Write-Host "`n=== 2. Estándar agentskills.io / skills.sh y enlaces relativos ===" -ForegroundColor Cyan
-$allSkills = Get-ChildItem (Join-Path $repoRoot "skills") -Recurse -Filter "SKILL.md"
-Assert-Check "Total skills descubiertas" ($allSkills.Count -eq 8) "$($allSkills.Count) skills encontradas"
+$allSkills = @(Get-ChildItem (Join-Path $repoRoot "skills") -Recurse -Filter "SKILL.md")
+$aiDevSkills = @(Get-ChildItem $aiDevRoot -Recurse -Filter "SKILL.md")
+Assert-Check "Suite ai-dev completa (6 skills)" ($aiDevSkills.Count -eq 6) "$($aiDevSkills.Count) skills en skills/ai-dev"
+Assert-Check "Catálogo dinámico del monorepo" ($allSkills.Count -ge 6) "$($allSkills.Count) skills totales descubiertas (6 ai-dev + $($allSkills.Count - 6) adicionales)"
 
 foreach ($sk in $allSkills) {
   $raw = Get-Content $sk.FullName -Raw -Encoding utf8

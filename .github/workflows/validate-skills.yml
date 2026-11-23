@@ -30,12 +30,13 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File evals/check-suite.ps1
 
-      - name: Verify skills.sh discovery (full monorepo & ai-dev bundle)
+      - name: Verify skills.sh discovery (full monorepo dynamic & ai-dev bundle)
         shell: pwsh
         run: |
+          $expected = @(Get-ChildItem skills -Recurse -Filter "SKILL.md").Count
           $all = npx --yes skills add . --list | Out-String
           Write-Host $all
-          if ($all -notmatch "Found 8 skills") { throw "Expected 8 skills in monorepo root" }
+          if ($all -notmatch "Found $expected skills") { throw "Expected $expected skills in monorepo root" }
 
           $suite = npx --yes skills add ./skills/ai-dev --list | Out-String
           Write-Host $suite
