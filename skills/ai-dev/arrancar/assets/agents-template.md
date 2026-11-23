@@ -39,6 +39,7 @@
 1. **Seguridad**: secretos solo en variables de entorno (nunca leer/comitear `.env*`); validar entradas y mínimo privilegio (`docs/PRD.md` § 8).
 2. **Integridad de tests**: en toda feature/flujo/UX se aprueba lista → commit ancla (`tester`) → ROJO → código (`trabajador` corre tests pero **jamás edita archivos de test**, protegido por hook) → VERDE + `verificar-cierre`.
 3. **Micro-Tutor y preguntas**: 1–2 decisiones directo en chat; ≥ 3 en 2 turnos. Antes de decidir: 3–4 líneas (*Qué es · Por qué importa · Recomendación*). Al cierre: cápsula ≤ 150 palabras + 3 recursos solo si hay concepto nuevo. Sin auto-encadenar skills ni `push` sin permiso.
+4. **Autoría real en Git**: nunca comitear con `noreply@github.com` (`web-flow`) ni nombres genéricos (`Antigravity`); si falta identidad local, resolver `user.name`/`user.email` desde `git log`, `gh api user` (`<id>+<login>@users.noreply.github.com`) o preguntando al usuario.
 
 ## Errores que la IA Repite (Regla de la 2ª Vez)
 

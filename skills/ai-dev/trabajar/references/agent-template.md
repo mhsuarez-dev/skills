@@ -21,6 +21,8 @@ Fuente única de verdad (SSOT) de la suite. Las 6 skills referencian este archiv
    - Ninguna skill dispara automáticamente la siguiente: cerrar con reporte breve y esperar confirmación del usuario.
 4. **Regla de la 2ª vez**:
    - Un error ocurrido 1 vez se anota en `docs/PRD.md` (§ Aprendizajes). Si ocurre **2 veces** (o el usuario dicta una regla), se añade en 1 línea a `AGENTS.md` y se consulta en chat si se promueve a `~/.ai-dev/APRENDIZAJES.md`.
+5. **Autoría real en Git (evitar `web-flow`)**:
+   - Antes de cualquier `git commit`, verificar `git config user.name` y `user.email`. Si están vacíos o usan identidades genéricas/bot (`noreply@github.com`, `Antigravity`), fijar `git config --local` resolviendo en este orden: (1) último autor humano en `git log`, (2) `gh api user` (si el email es privado usar `<id>+<login>@users.noreply.github.com`, nunca `noreply@github.com`), o (3) preguntar al usuario.
 
 ---
 
