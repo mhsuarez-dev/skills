@@ -8,10 +8,11 @@ Monorepo agnóstico de plataforma compatible con **`skills.sh` (`npx skills add`
 # Instalar SOLO la suite completa ai-dev (las 6 skills juntas, sin PWA)
 npx skills add mhsuarez-dev/skills/skills/ai-dev
 
-# Instalar una skill individual (ej. PWA Assets Generator)
+# Instalar una skill individual (ej. PWA Assets Generator o YouTube Analyzer)
 npx skills add mhsuarez-dev/skills@pwa-assets-generator
+npx skills add mhsuarez-dev/skills@youtube-analyzer
 
-# Listar o instalar todo el monorepo (las 7 skills)
+# Listar o instalar todo el monorepo (las 8 skills)
 npx skills add mhsuarez-dev/skills
 ```
 
@@ -21,6 +22,7 @@ npx skills add mhsuarez-dev/skills
 | :--- | :--- | :--- | :--- |
 | [`skills/ai-dev/`](./skills/ai-dev/) | Suite (6 skills · `0.1.0-beta`) | Desarrollo ágil AI-Native (`/arrancar`, `/esqueleto`, `/trabajar`, `/revisar`, `/estado`, `/marca`) con arnés determinista, selección de modelos por rol y Micro-Tutor conciso. | [skills/ai-dev/README.md](./skills/ai-dev/README.md) |
 | [`skills/pwa-assets-generator/`](./skills/pwa-assets-generator/) | Skill individual | Limpieza de fondo blanco en logos y generación completa de iconos PWA, favicons y banner Open Graph (`1200x630`). | [SKILL.md](./skills/pwa-assets-generator/SKILL.md) |
+| [`skills/youtube-analyzer/`](./skills/youtube-analyzer/) | Skill individual | Transcripción literal completa de YouTube (+ texto en pantalla) vía `gemini-api` CLI con la API key personal de cada usuario, lista para analizar con cualquier modelo. | [SKILL.md](./skills/youtube-analyzer/SKILL.md) |
 | [`evals/`](./evals/) | Validación y regresión | Suite de evals estáticas, pruebas unitarias del arnés (`guard-pretool.mjs`, `verificar-cierre`) y escenarios conductuales. | [check-suite.ps1](./evals/check-suite.ps1) |
 
 ## Estructura
@@ -41,7 +43,8 @@ skills/
     │   ├── marca/
     │   ├── revisar/
     │   └── trabajar/
-    └── pwa-assets-generator/
+    ├── pwa-assets-generator/
+    └── youtube-analyzer/
 ```
 
 ## Verificación del Repositorio (Solo para Contribuidores)

@@ -46,7 +46,7 @@ Assert-Check "review-template.md <= 25 líneas" ($reviewTplLines -le 25) "$revie
 
 Write-Host "`n=== 2. Estándar agentskills.io / skills.sh y enlaces relativos ===" -ForegroundColor Cyan
 $allSkills = Get-ChildItem (Join-Path $repoRoot "skills") -Recurse -Filter "SKILL.md"
-Assert-Check "Total skills descubiertas" ($allSkills.Count -eq 7) "$($allSkills.Count) skills encontradas"
+Assert-Check "Total skills descubiertas" ($allSkills.Count -eq 8) "$($allSkills.Count) skills encontradas"
 
 foreach ($sk in $allSkills) {
   $raw = Get-Content $sk.FullName -Raw -Encoding utf8

@@ -35,7 +35,7 @@ jobs:
         run: |
           $all = npx --yes skills add . --list | Out-String
           Write-Host $all
-          if ($all -notmatch "Found 7 skills") { throw "Expected 7 skills in monorepo root" }
+          if ($all -notmatch "Found 8 skills") { throw "Expected 8 skills in monorepo root" }
 
           $suite = npx --yes skills add ./skills/ai-dev --list | Out-String
           Write-Host $suite
