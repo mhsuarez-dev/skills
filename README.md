@@ -1,4 +1,4 @@
-# skills-mhsuarez-dev
+# skills
 
 Monorepo personal de skills y suites agnósticas de plataforma para agentes de IA.
 
@@ -12,7 +12,7 @@ Monorepo personal de skills y suites agnósticas de plataforma para agentes de I
 ## Estructura
 
 ```text
-skills-mhsuarez-dev/
+skills/
 ├── README.md
 ├── ai-dev/
 │   ├── README.md
