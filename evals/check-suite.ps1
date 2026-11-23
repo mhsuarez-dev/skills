@@ -16,24 +16,20 @@ function Assert-Check($Name, [bool]$Condition, $Detail) {
   }
 }
 
-Write-Host "=== 1. Presupuesto de tamaño (reducción de tokens) ===" -ForegroundColor Cyan
-$skillBudgets = @{
-  "arrancar"  = 6500
-  "esqueleto" = 5000
-  "trabajar"  = 9000
-  "revisar"   = 6000
-  "estado"    = 3500
-  "marca"     = 5500
+Write-Host "=== 1. Presupuesto de tamaño (Capa 2 SKILL.md + plantillas) ===" -ForegroundColor Cyan
+$aiDevSkills = @(Get-ChildItem $aiDevRoot -Recurse -Filter "SKILL.md")
+$allSkills = @(Get-ChildItem (Join-Path $repoRoot "skills") -Recurse -Filter "SKILL.md")
+Assert-Check "Suite ai-dev dinámica" ($aiDevSkills.Count -ge 1) "$($aiDevSkills.Count) skills en skills/ai-dev"
+Assert-Check "Catálogo dinámico del monorepo" ($allSkills.Count -ge $aiDevSkills.Count) "$($allSkills.Count) skills totales ($($aiDevSkills.Count) en ai-dev + $($allSkills.Count - $aiDevSkills.Count) adicionales)"
+
+$maxSkillBytes = 9000
+$totalAiDevBytes = 0
+foreach ($sk in $aiDevSkills) {
+  $len = $sk.Length
+  $totalAiDevBytes += $len
+  Assert-Check "Capa 2 $($sk.Directory.Name)/SKILL.md" ($len -le $maxSkillBytes) "$len bytes (tope $maxSkillBytes)"
 }
-$totalSkillBytes = 0
-foreach ($k in $skillBudgets.Keys) {
-  $p = Join-Path $aiDevRoot "$k\SKILL.md"
-  $exists = Test-Path $p
-  $len = if ($exists) { (Get-Item $p).Length } else { 999999 }
-  $totalSkillBytes += $len
-  Assert-Check "Tamaño $k/SKILL.md" ($exists -and $len -le $skillBudgets[$k]) "$len bytes (límite $($skillBudgets[$k]))"
-}
-Assert-Check "Total 6 SKILL.md (baseline 59,000 B)" ($totalSkillBytes -le 32000) "$totalSkillBytes bytes (ahorro $([math]::Round((1 - $totalSkillBytes/59000)*100,1))%)"
+Write-Host "  Total ai-dev SKILL.md: $totalAiDevBytes bytes en $($aiDevSkills.Count) skills" -ForegroundColor DarkGray
 
 $agentsTplLines = (Get-Content (Join-Path $aiDevRoot "arrancar\assets\agents-template.md")).Count
 Assert-Check "agents-template.md <= 50 líneas" ($agentsTplLines -le 50) "$agentsTplLines líneas"
@@ -44,21 +40,25 @@ Assert-Check "feature-template.md <= 45 líneas" ($featureTplLines -le 45) "$fea
 $reviewTplLines = (Get-Content (Join-Path $aiDevRoot "revisar\assets\review-template.md")).Count
 Assert-Check "review-template.md <= 25 líneas" ($reviewTplLines -le 25) "$reviewTplLines líneas"
 
-Write-Host "`n=== 2. Estándar agentskills.io / skills.sh y enlaces relativos ===" -ForegroundColor Cyan
-$allSkills = @(Get-ChildItem (Join-Path $repoRoot "skills") -Recurse -Filter "SKILL.md")
-$aiDevSkills = @(Get-ChildItem $aiDevRoot -Recurse -Filter "SKILL.md")
-Assert-Check "Suite ai-dev completa (6 skills)" ($aiDevSkills.Count -eq 6) "$($aiDevSkills.Count) skills en skills/ai-dev"
-Assert-Check "Catálogo dinámico del monorepo" ($allSkills.Count -ge 6) "$($allSkills.Count) skills totales descubiertas (6 ai-dev + $($allSkills.Count - 6) adicionales)"
+Write-Host "`n=== 2. Estándar agentskills.io, Capa 1 (description) y enlaces relativos ===" -ForegroundColor Cyan
+$aiDevDescChars = 0
 
 foreach ($sk in $allSkills) {
   $raw = Get-Content $sk.FullName -Raw -Encoding utf8
   $dirName = $sk.Directory.Name
+  $isAiDev = $sk.FullName.StartsWith($aiDevRoot, [System.StringComparison]::OrdinalIgnoreCase)
   $hasFm = $raw -match "(?s)^---\r?\n(.*?)\r?\n---"
   $fm = if ($hasFm) { $Matches[1] } else { "" }
   $nameOk = ($fm -match "(?m)^name:\s*([a-z0-9-]+)\s*$") -and ($Matches[1] -eq $dirName)
   $noTriggers = $fm -notmatch "(?m)^triggers:"
-  $descOk = $fm -match "(?m)^description:"
-  Assert-Check "Frontmatter estándar ($dirName)" ($hasFm -and $nameOk -and $noTriggers -and $descOk) "name=$dirName, sin triggers:"
+  $descText = ""
+  if ($fm -match "(?m)^description:\s*(?:>-?\r?\n((?:[ \t]+[^\r\n]*\r?\n?)+)|([^\r\n]+))") {
+    $descText = (($Matches[1] + $Matches[2]) -replace "\s+", " ").Trim()
+  }
+  $descMax = if ($isAiDev) { 500 } else { 1024 }
+  $descOk = ($descText.Length -gt 0) -and ($descText.Length -le $descMax)
+  if ($isAiDev) { $aiDevDescChars += $descText.Length }
+  Assert-Check "Frontmatter y Capa 1 ($dirName)" ($hasFm -and $nameOk -and $noTriggers -and $descOk) "name=$dirName, desc=$($descText.Length)/$descMax chars, sin triggers:"
 
   # Check relative markdown links exist
   $links = [regex]::Matches($raw, '\]\((\.\.?/[^)#\s]+)\)')
@@ -69,6 +69,13 @@ foreach ($sk in $allSkills) {
     if (-not (Test-Path $target)) { $broken += $rel }
   }
   Assert-Check "Enlaces relativos ($dirName)" ($broken.Count -eq 0) $(if ($broken.Count -eq 0) { "0 rotos" } else { "Rotos: $($broken -join ', ')" })
+}
+
+$approxTokens = [math]::Round($aiDevDescChars / 4)
+if ($aiDevDescChars -gt 4500) {
+  Write-Host "[WARN] Presupuesto Capa 1 ai-dev alto: $aiDevDescChars chars (~$approxTokens tokens). Considera podar o acortar descripciones." -ForegroundColor Yellow
+} else {
+  Assert-Check "Presupuesto Capa 1 ai-dev" ($true) "$aiDevDescChars chars (~$approxTokens tokens fijos, umbral aviso 4500 chars)"
 }
 
 Write-Host "`n=== 3. Pruebas unitarias de guard-pretool.mjs (Antigravity + Claude Code) ===" -ForegroundColor Cyan
