@@ -44,11 +44,13 @@ skills/
     └── pwa-assets-generator/
 ```
 
-## Verificación del Repositorio (3 Capas Automáticas)
+## Verificación del Repositorio (Solo para Contribuidores)
 
-1. **Agente (`AGENTS.md`)**: instruye a cualquier agente a ejecutar `evals/check-suite.ps1` antes de cerrar cambios en `skills/`.
-2. **Hook local (`.githooks/pre-commit`)**: activar en clones nuevos con `git config core.hooksPath .githooks`.
-3. **CI remoto (`.github/workflows/validate-skills.yml`)**: corre `check-suite.ps1` y `npx skills add --list` en cada push/PR.
+> Quien instala las skills con `npx skills add` **no necesita configurar nada de esta sección**.
+
+1. **Agente (`AGENTS.md`)** *(automático)*: instruye a cualquier agente a ejecutar `evals/check-suite.ps1` antes de cerrar cambios en `skills/`.
+2. **Hook local (`.githooks/pre-commit`)** *(opcional)*: añade freno instantáneo antes del `git commit` al clonar el repo ejecutando una vez `git config core.hooksPath .githooks`.
+3. **CI remoto (`.github/workflows/validate-skills.yml`)** *(automático)*: corre `check-suite.ps1` y `npx skills add --list` en cada push/PR en GitHub.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File evals/check-suite.ps1
