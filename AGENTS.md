@@ -5,8 +5,10 @@
 ## Regla Obligatoria antes de Cerrar Cualquier Cambio
 
 1. **Evals deterministas (siempre automático)**: tras modificar cualquier archivo en `skills/` o `evals/`, ejecuta antes de responder o comitear y exige **0 fallos**:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File evals/check-suite.ps1
+   ```bash
+   node evals/check-suite.mjs                                                  # Cualquier OS (solo Node.js >= 20)
+   pwsh -NoProfile -ExecutionPolicy Bypass -File evals/check-suite.ps1          # Linux / macOS / VM (pwsh)
+   powershell -ExecutionPolicy Bypass -File evals/check-suite.ps1               # Windows
    ```
 2. **Compatibilidad `skills.sh` (si cambiaste carpetas o frontmatter)**: verifica descubrimiento real con:
    ```powershell

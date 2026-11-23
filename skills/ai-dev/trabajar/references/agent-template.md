@@ -46,21 +46,21 @@ Los roles **siempre se guardan como archivos persistentes en el repo** para gara
 
 | Entorno | Ruta de archivos | Formato | Campo `model:` soportado | Cómo listar modelos disponibles |
 | :--- | :--- | :--- | :--- | :--- |
-| **Antigravity** | `.agents/agents/<rol>.md` | Markdown + YAML | Subagentes `.md`: tiers **`inherit`**, **`flash_lite`**, **`flash`**, **`pro`**. En **`/swarm`** o **Orchestrator**: IDs exactos (ej. `gemini-4-neon-high`, `gemini-4-hydrogen-medium`, `claude-opus-5-5-high`). | Consultar catálogo en vivo (`swarm` → `models`) o tiers nativos. **Cuidado**: verificar nombres exactos en `tools:` para no colgar subagentes. |
+| **Antigravity** | `.agents/agents/<rol>.md` | Markdown + YAML | Subagentes `.md`: tiers **`inherit`**, **`flash_lite`**, **`flash`**, **`pro`**. En **`/swarm`** o **Orchestrator**: IDs exactos (ej. `gemini-4-neon-high`, `gemini-4-hydrogen-medium`, `claude-opus-5-5-high`). | Consultar catálogo en vivo (`swarm` → `models`). Si no hay `/swarm`, preguntar al usuario los **modelos con nombre** visibles en su selector (ej. `Gemini 4 Neon`, `Argon`, `Hydrogen`, `3.8 Flash`, `Claude...`) y mapear cada uno a su tier nativo (`pro`, `flash`, `flash_lite`, `inherit`). **Cuidado**: verificar nombres exactos en `tools:` para no colgar subagentes. |
 | **Claude Code** | `.claude/agents/<rol>.md` | Markdown + YAML | Alias (`opus`, `fable`, `sonnet`, `haiku`, `inherit`) o ID exacto (`claude-...`). *(El modelo del coordinador principal se fija en sesión con `/model`).* | Alias oficiales + `.claude/settings.json` o confirmación del usuario. |
 | **OpenCode** | `.opencode/agents/<rol>.md` | Markdown + YAML (`mode: primary\|subagent`, `permission:`) | ID exacto `proveedor/modelo` (ej. `anthropic/claude-...`, `google/gemini-...`). | Ejecutar `opencode models` en terminal. |
 | **OpenAI Codex** | `.codex/agents/<rol>.toml` | TOML (`developer_instructions`) | `model = "..."` + `model_reasoning_effort = "low\|medium\|high"`. | Leer `.codex/config.toml` o confirmar con el usuario. |
 
 ### Perfil recomendado por rol (protocolo al cerrar `/arrancar` o al reconfigurar)
 
-1. **Explorar primero**: detectar el entorno activo y listar los modelos realmente disponibles (sin inventar IDs).
+1. **Explorar primero**: detectar el entorno activo y listar los modelos **con nombre real** disponibles (sin inventar IDs). Si el entorno no expone catálogo por CLI/tool (ej. Antigravity estándar sin `/swarm`), **pedir al usuario en 1 pregunta los modelos visibles en su selector** antes de armar la tabla; nunca presentar solo tiers genéricos (`inherit`, `flash`, `flash_lite`, `pro`) como si fueran nombres de modelo.
 2. **Recomendar según perfil**:
    - **`coordinador`** → **Frontera / Razonamiento alto** (arquitectura, decisiones, micro-tutor).
    - **`trabajador`** → **Equilibrado / Rápido de código** (ejecuta plan cerrado + feedback loop).
    - **`tester`** → **Equilibrado** (o Frontera en Riesgo Alto).
-   - **`explorador`** → **Rápido / Económico** (`flash_lite` / `haiku` / ligero).
+   - **`explorador`** → **Rápido / Económico** (modelo ligero / `flash_lite` / `haiku`).
    - **`revisor`** → **Frontera + Modelo Cruzado recomendado** (si implementa Gemini → revisar con Claude, o viceversa, cuando el entorno ofrezca varios proveedores para evitar sesgo de complacencia).
-3. **Confirmar con el usuario**: mostrar tabla recomendada (1 línea por rol) y dejar que acepte o ajuste cualquier rol antes de escribir los archivos persistentes y registrar la tabla final en `AGENTS.md`.
+3. **Confirmar con el usuario**: mostrar tabla recomendada (1 línea por rol) con **nombre de modelo real** (y su tier nativo entre paréntesis solo si la plataforma exige tier en `.md`, ej. `Gemini 4 Hydrogen (tier: flash)`). Dejar que acepte o ajuste cualquier rol antes de escribir los archivos persistentes y registrar la tabla final en `AGENTS.md`.
 
 ---
 

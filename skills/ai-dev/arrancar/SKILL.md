@@ -40,7 +40,7 @@ Lista el desglose por dominio con su estado (`CONFIRMADO` / `PROPUESTO` / `PENDI
 - *Opcional (solo proyectos complejos o a pedido)*: pasada de contexto fresco (`Lector Ingenuo` o [revision-fresca-prd.md](./references/revision-fresca-prd.md)).
 
 ### 4. Selección de modelos por rol y generación de artefactos
-1. **Explorar modelos disponibles**: sigue el protocolo de [agent-template.md](../trabajar/references/agent-template.md) § 3 según el entorno detectado (Antigravity, Claude Code, OpenCode o Codex) y presenta la tabla recomendada (incluyendo **modelo cruzado** en `revisor` cuando haya varios proveedores) para que el usuario confirme o ajuste.
+1. **Explorar modelos disponibles**: sigue el protocolo de [agent-template.md](../trabajar/references/agent-template.md) § 3 según el entorno detectado (Antigravity, Claude Code, OpenCode o Codex) y presenta la tabla recomendada con **nombres reales de modelos** (y tier nativo mapeado si aplica, nunca solo tiers genéricos; incluye **modelo cruzado** en `revisor` cuando haya varios proveedores) para que el usuario confirme o ajuste.
 2. **Escribir artefactos**:
    - `docs/PRD.md` desde [prd-template.md](./assets/prd-template.md) (`0.1.0 · pre-alfa`).
    - `AGENTS.md` desde [agents-template.md](./assets/agents-template.md) (≤ 50 líneas, con tabla de modelos asignados).

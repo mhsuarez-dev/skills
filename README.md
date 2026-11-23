@@ -51,10 +51,23 @@ skills/
 
 > Quien instala las skills con `npx skills add` **no necesita configurar nada de esta sección**.
 
-1. **Agente (`AGENTS.md`)** *(automático)*: instruye a cualquier agente a ejecutar `evals/check-suite.ps1` antes de cerrar cambios en `skills/`.
-2. **Hook local (`.githooks/pre-commit`)** *(opcional)*: añade freno instantáneo antes del `git commit` al clonar el repo ejecutando una vez `git config core.hooksPath .githooks`.
+**Prerrequisitos locales / VM**:
+- **Node.js `>= 20`** (único requisito obligatorio: ejecuta `npx skills add`, `guard-pretool.mjs` y `evals/check-suite.mjs`).
+- **PowerShell (`pwsh` / `powershell`)** *(opcional en Linux/macOS)*: incluido en Windows; necesario solo si quieres correr `evals/check-suite.ps1` o la prueba de integración de `verificar-cierre.ps1`.
+- **Devcontainer / Codespaces**: el repo incluye [`.devcontainer/devcontainer.json`](./.devcontainer/devcontainer.json) con Node 22, `pwsh` y hooks listos al abrir.
+
+**Capas de validación**:
+1. **Agente (`AGENTS.md`)** *(automático)*: instruye a cualquier agente a ejecutar las evals antes de cerrar cambios en `skills/`.
+2. **Hook local (`.githooks/pre-commit`)** *(opcional)*: añade freno instantáneo antes del `git commit` al clonar el repo ejecutando una vez `git config core.hooksPath .githooks` (usa `pwsh`/`powershell` o cae automáticamente a `node evals/check-suite.mjs`).
 3. **CI remoto (`.github/workflows/validate-skills.yml`)** *(automático)*: corre `check-suite.ps1` y `npx skills add --list` en cada push/PR en GitHub.
 
-```powershell
+```bash
+# Cualquier sistema operativo (solo Node.js >= 20)
+node evals/check-suite.mjs
+
+# Linux / macOS / VM (pwsh)
+pwsh -NoProfile -ExecutionPolicy Bypass -File evals/check-suite.ps1
+
+# Windows (powershell)
 powershell -ExecutionPolicy Bypass -File evals/check-suite.ps1
 ```

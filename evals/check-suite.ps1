@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Suite determinista de validación y pruebas unitarias para el monorepo skills (ai-dev 0.1.0-beta).
 #>
@@ -80,7 +80,7 @@ if ($aiDevDescChars -gt 4500) {
 
 Write-Host "`n=== 3. Pruebas unitarias de guard-pretool.mjs (Antigravity + Claude Code) ===" -ForegroundColor Cyan
 $guard = Join-Path $aiDevRoot "trabajar\scripts\guard-pretool.mjs"
-$tmpDir = Join-Path $env:TEMP ("ai-dev-eval-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("ai-dev-eval-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
 
 function Invoke-Guard($JsonPayload) {
@@ -144,13 +144,14 @@ try {
     "export const sum = (a,b) => a + b;" | Set-Content "src/sum.js"
     git add src/sum.js; git commit -q -m "feat: implementar sum"
 
-    $okOut = powershell -ExecutionPolicy Bypass -File $verif -Anchor $anchor 2>&1 | Out-String
+    $psExe = if (Get-Command pwsh -ErrorAction SilentlyContinue) { "pwsh" } else { "powershell" }
+    $okOut = & $psExe -NoProfile -ExecutionPolicy Bypass -File $verif -Anchor $anchor 2>&1 | Out-String
     Assert-Check "verificar-cierre: caso limpio PASA" ($LASTEXITCODE -eq 0 -and $okOut -match "VEREDICTO: PASA") "exit=$LASTEXITCODE"
 
     # Modificar test post-ancla -> debe dar NO PASA
     "test('sum weakened', () => {});" | Set-Content "src/sum.test.js"
     git add src/sum.test.js; git commit -q -m "fix: alterar test"
-    $badOut = powershell -ExecutionPolicy Bypass -File $verif -Anchor $anchor 2>&1 | Out-String
+    $badOut = & $psExe -NoProfile -ExecutionPolicy Bypass -File $verif -Anchor $anchor 2>&1 | Out-String
     Assert-Check "verificar-cierre: test alterado post-ancla NO PASA" ($LASTEXITCODE -ne 0 -and $badOut -match "VEREDICTO: NO PASA") "exit=$LASTEXITCODE"
   } finally {
     Pop-Location
