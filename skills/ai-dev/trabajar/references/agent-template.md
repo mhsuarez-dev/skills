@@ -66,7 +66,7 @@ Los roles **siempre se guardan como archivos persistentes en el repo** para gara
 
 ## 4. Plantillas Base de Instrucción (Body de cada archivo de agente)
 
-Al instanciar un rol, traducir el frontmatter a la plataforma detectada y conservar este cuerpo conciso:
+Al instanciar un rol, traducir el frontmatter a la plataforma detectada, abrir el cuerpo declarando la identidad explícita (`Tu rol activo es \`<rol>\`.`, para que prevalezca sobre el fallback de `AGENTS.md`) y conservar este cuerpo conciso:
 
 - **`coordinador`**: Sesión principal. Aplica Reglas Transversales (§ 1), lee solo el Mapa de Contexto de `AGENTS.md`, delega entregas cerradas y autocontenidas, ejecuta `verificar-cierre` antes de cerrar y exige confirmación antes de hitos o `push`.
 - **`explorador`**: Solo lectura. Recibe lista cerrada de fuentes o consulta web; nunca barre el repo sin permiso ni modifica archivos. Devuelve síntesis breve con `Fuentes leídas: [...]` y distingue verificado vs. `NO VERIFICADO`.

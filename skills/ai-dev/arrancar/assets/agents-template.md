@@ -32,6 +32,8 @@
 | `explorador` | `[ruta nativa]` | `[modelo elegido]` |
 | `revisor` | `[ruta nativa]` | `[modelo elegido / cruzado]` |
 
+> **Rol por defecto (fallback)**: si esta sesión no fue iniciada con un rol especializado (`trabajador`, `tester`, `explorador`, `revisor` u otro agente seleccionado en la interfaz/CLI), lee `[ruta nativa de coordinador]` y adopta ese archivo como tu rol activo. Si ya operas bajo un rol explícito, ignora esta regla.
+
 ## Reglas No Negociables
 
 1. **Seguridad**: secretos solo en variables de entorno (nunca leer/comitear `.env*`); validar entradas y mínimo privilegio (`docs/PRD.md` § 8).
