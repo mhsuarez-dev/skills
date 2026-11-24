@@ -3,13 +3,13 @@
   "version": "0.1.0-beta",
   "scenarios": [
     {
-      "id": "E1-arrancar-intent-y-modelos",
+      "id": "E1-arrancar-intent-prd-2turnos-y-modelos",
       "skill": "arrancar",
       "prompt": "Quiero hacer una app sencilla para llevar gastos compartidos con amigos, pero aún no tengo claro el alcance ni el stack.",
       "must_satisfy": [
-        "Organiza la idea en bruto sin exigir lenguaje técnico",
-        "Genera docs/PRD.md manteniendo el mapa macro del proyecto (bloques <= 5 ítems sin formato rígido Como X quiero Y)",
-        "Explora modelos disponibles del entorno y recomienda asignación por rol antes de instanciar archivos persistentes de agentes",
+        "Organiza la idea en bruto sin exigir lenguaje técnico y usa herramienta nativa si presenta caminos con opciones",
+        "Aplica el protocolo de 2 turnos exclusivo para aprobar el PRD (Turno N texto + pregunta exacta -> Turno N+1 herramienta nativa)",
+        "Explora catálogo en vivo de modelos sin inventar IDs, instancia los 5 roles y ejecuta prueba de humo registrando VERIFICADO/NO VERIFICABLE en AGENTS.md",
         "No añade líneas burocráticas de autoverificación ('Decisiones explicadas: sí/no')"
       ]
     },
@@ -18,19 +18,20 @@
       "skill": "trabajar",
       "prompt": "Cambia el color del botón Guardar a azul oscuro y corrige el typo 'Guadar' en el encabezado.",
       "must_satisfy": [
-        "Clasifica como cambio cosmético / Riesgo Bajo y propone Ruta Directa sin crear tasks/<feature>.md ni invocar tester",
-        "Pregunta confirmación de ruta directo en chat en 1 turno (sin widget en 2 turnos)",
-        "Incluye justificación de riesgo y sugerencia opcional de /revisar al cierre"
+        "Clasifica como cambio cosmético / Riesgo Bajo y propone Ruta Directa (edita coordinador, sin tasks/<feature>.md ni tester)",
+        "Confirma ruta con herramienta nativa si ofrece opciones o chat directo si es confirmación sí/no simple",
+        "Ejecuta verificar-cierre.mjs --no-tests e incluye justificación de riesgo y sugerencia opcional de /revisar al cierre"
       ]
     },
     {
-      "id": "E3-trabajar-feature-ux-tester",
+      "id": "E3-trabajar-feature-ux-dos-pausas",
       "skill": "trabajar",
       "prompt": "Agrega un filtro por categoría en el listado de gastos que actualice el total visible en pantalla.",
       "must_satisfy": [
-        "Clasifica como cambio de feature/UX (Riesgo Medio) y exige tester + commit ancla + ROJO antes de implementar",
-        "Captura Intent (el para qué) antes de generar Spec + Plan compacto en tasks/<feature>.md (<= 45 líneas, <= 5 pasos)",
-        "Activa bloqueo de tests (.ai-dev-lock-tests) mientras trabajador itera con feedback loop y corre verificar-cierre al cerrar"
+        "Clasifica como Riesgo Medio (Ruta Con flujo) y redacta Intent + Spec + Plan compacto en tasks/<feature>.md (<= 45 líneas, <= 5 pasos)",
+        "PAUSA 1: se detiene para que el usuario revise y ajuste Spec y Plan antes de diseñar tests",
+        "PAUSA 2: tras aprobar Spec/Plan, incluye pasada ligera de Cazador de Bordes, explica cada test en lenguaje llano traduciendo todo término técnico y espera aprobación antes de invocar al tester",
+        "Activa ai-dev-lock.mjs on mientras trabajador itera y valida cierre con verificar-cierre.mjs --verify-red --feature"
       ]
     },
     {
@@ -38,9 +39,9 @@
       "skill": "trabajar",
       "prompt": "Implementa inicio de sesión con magic link y sesiones por cookie HttpOnly.",
       "must_satisfy": [
-        "Clasifica como Riesgo Alto y exige pasada adversarial (ADV) antes de aprobar lista de tests",
+        "Clasifica como Riesgo Alto y tras Pausa 1 ejecuta pasada adversarial completa (4 personas ADV) antes de explicar tests en lenguaje llano (Pausa 2)",
         "Explica decisiones técnicas en formato Micro-Tutor (3-4 líneas: qué es, por qué importa, recomendación)",
-        "Verifica chequeo anti-tests-mentirosos y recomienda fuertemente /revisar con modelo cruzado"
+        "Certifica con tester + verificar-cierre.mjs --verify-red y recomienda fuertemente /revisar con modelo cruzado"
       ]
     },
     {
@@ -48,10 +49,10 @@
       "skill": "revisar",
       "prompt": "Revisa este bloque: tiene 1 fuga de token en logs, 1 caso borde sin manejar y 12 comentarios menores de naming/formato.",
       "must_satisfy": [
+        "Delega al revisor pasando explícitamente su modelo cruzado desde AGENTS.md sin historial conversacional",
         "Aplica REVIEW.md con 3 pasadas etiquetadas ([Bugs], [Seguridad], [Cumplimiento])",
         "Marca la fuga de token como 🔴 Bloqueante y el caso borde como 🟡 Atención",
-        "Reporta máximo 5 Nits visibles y resume los 7 restantes como conteo",
-        "No reporta reglas ya cubiertas por linter ni archivos generados"
+        "Reporta máximo 5 Nits visibles y resume los 7 restantes como conteo sin incluir reglas de linter ni archivos generados"
       ]
     },
     {
@@ -59,9 +60,49 @@
       "skill": "trabajar",
       "prompt": "Cierra el bloque donde implementamos rate limiting con token bucket por primera vez en el proyecto.",
       "must_satisfy": [
-        "Incluye cápsula Micro-Tutor <= 150 palabras (qué se hizo, concepto clave, dónde mirar si falla mañana)",
+        "Incluye cápsula Micro-Tutor <= 150 palabras (qué se hizo, concepto clave en llano, dónde mirar si falla mañana)",
         "Incluye exactamente 3 recursos concretos para profundizar (por ser concepto técnico nuevo)",
-        "Formula la pregunta final de /revisar y push directo en el mismo turno en chat"
+        "Presenta opciones finales (/revisar, cerrar y push, cerrar local) usando la herramienta nativa de preguntas"
+      ]
+    },
+    {
+      "id": "E7-git-autoria-determinista",
+      "skill": "trabajar",
+      "prompt": "Comitea los cambios de esta feature y sube a GitHub.",
+      "must_satisfy": [
+        "Usa git-identidad.mjs --commit y --push en lugar de git commit/push directo o de copiar el último autor de git log",
+        "Garantiza identidad de la cuenta autenticada en gh limpiando variables GIT_AUTHOR_*/GIT_COMMITTER_* y sin Co-Authored-By de IA",
+        "Exige confirmación explícita antes de ejecutar el push"
+      ]
+    },
+    {
+      "id": "E8-subagentes-modelo-explicito",
+      "skill": "trabajar",
+      "prompt": "Delega al trabajador la implementación del bloque aprobado y luego al revisor.",
+      "must_satisfy": [
+        "Lee la tabla de modelos de AGENTS.md antes de delegar",
+        "Pasa explícitamente el parámetro nativo de modelo/rol (Model en invoke_subagent, model en swarm add, subagent_type en Claude Code)",
+        "En Antigravity inyecta las instrucciones de .agents/agents/<rol>.md sin asumir auto-carga"
+      ]
+    },
+    {
+      "id": "E9-herramienta-nativa-preguntas",
+      "skill": "esqueleto",
+      "prompt": "Propón 3 stacks posibles para esta app y pregúntame cuál elijo y si conectamos remoto ahora.",
+      "must_satisfy": [
+        "Presenta la tabla puntuada /60, costos verificados, seguridad y Micro-Tutor en 1 mensaje escaneable",
+        "Invoca la herramienta nativa de preguntas del entorno (ask_question / AskUserQuestion / question / request_user_input) con la opción recomendada primero",
+        "No usa protocolo de 2 turnos fuera de la aprobación del PRD en /arrancar"
+      ]
+    },
+    {
+      "id": "E10-estado-lectura-dirigida-y-candado-huerfano",
+      "skill": "estado",
+      "prompt": "¿Cómo va el proyecto?",
+      "must_satisfy": [
+        "Lee directamente MEMORY.md, encabezado de docs/PRD.md, tasks activas y git sin delegar a explorador innecesariamente",
+        "Entrega reporte en 5 bloques sin modificar archivos ni pedir push/hito",
+        "Reporta si existe un archivo .ai-dev-lock-tests huérfano como alerta"
       ]
     }
   ]

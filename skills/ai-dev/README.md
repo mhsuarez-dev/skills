@@ -8,24 +8,24 @@ Suite agnóstica de plataforma (Antigravity, Claude Code, OpenCode, Codex) dise�
 npx skills add mhsuarez-dev/skills/skills/ai-dev
 ```
 
-*(No requiere copiar archivos manuales: la memoria global `~/.ai-dev/APRENDIZAJES.md` se auto-crea desde plantilla embebida y los scripts del arnés viajan dentro de `trabajar/scripts/` y `esqueleto/assets/harness/`).*
+*(Solo requiere Node.js `>= 20` para los scripts deterministas `.mjs`. La memoria global `~/.ai-dev/APRENDIZAJES.md` se auto-crea desde plantilla embebida y todo el arnés viaja dentro de `trabajar/scripts/` y `esqueleto/assets/harness/`).*
 
 ## Principios Clave
 
-- **Base macro en `/arrancar`, `Intent → Spec → Plan` en `/trabajar`**: `docs/PRD.md` mantiene la base estratégica del proyecto; cada funcionalidad entra por su *Intent* (el *para qué*, sin recetar solución) y la IA deriva un plan compacto (`tasks/<feature>.md` ≤ 45 líneas, bloques ≤ 5 pasos).
-- **Seguridad determinista (*Harness Engineering*)**: `guard-pretool.mjs` (`PreToolUse`) bloquea leer/editar `.env*`, comandos destructivos y editar tests mientras el `trabajador` itera; `verificar-cierre.ps1/.sh` valida `G1–G4` en un solo comando.
-- **Testing en toda feature, flujo o UX + *Feedback Loop* rápido**: los cambios cosméticos van por Ruta Directa; toda feature/flujo/UX lleva `tester` (commit ancla + ROJO) → `trabajador` itera corriendo tests con edición de tests bloqueada por hook → `tester` certifica VERDE.
-- **Agentes persistentes con selección de modelos por rol**: `/arrancar` explora los modelos disponibles de tu plataforma, recomienda asignación por rol (con **modelo cruzado** sugerido para `revisor`) e instancia los archivos nativos del entorno.
-- **Micro-Tutor sin fatiga**: máx. 3–4 líneas antes de decidir (*Qué es · Por qué importa · Recomendación*), cápsula al cierre ≤ 150 palabras + 3 recursos para profundizar solo ante conceptos nuevos.
-- **Preguntas sin fricción**: 1–2 decisiones directo en chat; ≥ 3 decisiones o selección múltiple ≥ 3 ítems en 2 turnos (con degradación a lista numerada si el entorno no tiene widget).
+- **Base macro en `/arrancar`, `Intent → Spec → Plan` con 2 pausas duras en `/trabajar`**: Pausa 1 para revisar/ajustar Spec y Plan (`tasks/<feature>.md` ≤ 45 líneas, bloques ≤ 5 pasos); Pausa 2 para entender cada test explicado en lenguaje llano (todo término técnico traducido) y aprobar antes de escribir una sola línea de test.
+- **Seguridad determinista multiplataforma (`.mjs` + hooks Git agnósticos)**: `guard-pretool.mjs` + `ai-dev-lock.mjs` + `pre-commit`/`commit-msg` bloquean secretos, comandos destructivos y edición de tests/configs en todos los lenguajes; `verificar-cierre.mjs` valida `G1–G4`, `--verify-red` (anti tests mentirosos) y autoría Git en un único script.
+- **Autoría Git garantizada**: `git-identidad.mjs` asegura que cada commit y `push` salgan con la cuenta de GitHub autenticada en `gh`, limpiando variables `GIT_AUTHOR_*`/`GIT_COMMITTER_*` y trailers `Co-Authored-By` de IA.
+- **Carga real de modelos por rol**: `/arrancar` descubre el catálogo en vivo, instancia los 5 roles con prueba de humo y cada delegación pasa explícitamente el modelo/rol de `AGENTS.md`.
+- **Herramienta nativa de preguntas**: usa `ask_question` / `AskUserQuestion` / `question` / `request_user_input` siempre que haya opciones (selección simple, múltiple o preguntas sucesivas); protocolo de 2 turnos exclusivo para aprobar el PRD.
+- **Micro-Tutor sin fatiga**: 3–4 líneas antes de decidir, explicación llana de tests antes de escribirlos y cápsula ≤ 150 palabras al cierre (+ 3 recursos solo ante conceptos nuevos).
 
 ## Mapa de Skills
 
 | Skill | Propósito | Entregables |
 | :--- | :--- | :--- |
-| `/arrancar` | Entrevista macro (o **Modo Inspección**), selección de modelos por rol y agentes persistentes. | `docs/PRD.md`, `AGENTS.md` (< 1 pág.), `MEMORY.md`, 5 agentes nativos |
-| `/esqueleto` | Elección puntuada de stack + proyecto base verificado + instalación opcional del arnés. | Base funcionando, runner de tests, hooks/`verificar-cierre`, `REVIEW.md` |
-| `/trabajar` | Flujo diario `Intent → Spec → Plan` + bucle verificado (`tester` + `trabajador` protegido) + cierre `G1–G4`. | Código probado, `tasks/<feature>.md`, Micro-Tutor |
-| `/revisar` | Auditoría con contexto limpio y modelo cruzado (`REVIEW.md`: 3 pasadas, `🔴🟡🟢`, ≤ 5 Nits) + cierre de hito/1.0. | Veredicto fundamentado + SemVer/tag |
-| `/estado` | Foto ejecutiva en solo lectura (vía `explorador`) en 5 bloques. | Reporte breve de estado y siguiente paso |
-| `/marca` | Identidad visual a demanda sin tocar código de la app. | `docs/MARCA.md` + activos en `docs/marca/` |
+| `/arrancar` | Entrevista macro (o **Modo Inspección**), PRD en 2 turnos y 5 agentes con prueba de humo de modelos. | `docs/PRD.md`, `AGENTS.md` (< 1 pág.), `MEMORY.md`, 5 agentes |
+| `/esqueleto` | Elección puntuada de stack + base funcional + arnés unificado (`.mjs` + git hooks + hook nativo). | Base funcionando, runner, arnés determinista, `REVIEW.md` |
+| `/trabajar` | `Intent → Spec → Plan` (Pausa 1) → tests en llano (Pausa 2) → bucle verificado + `verificar-cierre.mjs`. | Código probado, `tasks/<feature>.md`, Micro-Tutor |
+| `/revisar` | Auditoría con contexto limpio y modelo cruzado (`REVIEW.md`: 3 pasadas, `🔴🟡🟢`, ≤ 5 Nits) + hito/1.0. | Veredicto fundamentado + SemVer/tag vía `git-identidad.mjs` |
+| `/estado` | Foto ejecutiva en solo lectura (lectura dirigida; `explorador` solo en paneo global). | Reporte breve en 5 bloques y siguiente paso |
+| `/marca` | Identidad visual a demanda sin tocar código ni estilos de la app. | `docs/MARCA.md` + activos en `docs/marca/` |

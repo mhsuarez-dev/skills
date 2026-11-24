@@ -10,7 +10,7 @@
 - **Resultado esperado (hipótesis)**: [qué cambia para el usuario y cómo se mide]
 - **Afectados y restricciones**: [usuarios/módulos impactados, seguridad, límites]
 
-## 2. Spec, Contrato y Plan (≤ 5 pasos)
+## 2. Spec, Contrato y Plan (≤ 5 pasos — Pausa 1)
 
 - **Criterios verificables** (máx. 3 por bloque):
   - `C1`: [condición observable + cómo se verifica]
@@ -23,15 +23,15 @@
 - **Riesgos y Seguridad**: [checks aplicables o `No aplica`]
 - **Setup de prueba**: `[comando exacto acotado]` · **Skill de dominio**: `[nombre o ninguna]`
 
-## 3. Trazabilidad (`G4`) y Evidencia Real
+## 3. Trazabilidad (`G4`) y Evidencia Real (Tests aprobados en Pausa 2)
 
-| Criterio | Test / Recorrido / Eval | Estado |
+| Criterio | Test / Recorrido / Eval (explicado en llano) | Estado |
 | :--- | :--- | :--- |
 | `C1` | `[nombre del test o eval]` | `[pendiente / VERDE]` |
 
 - **ROJO post-ancla**: `[salida resumida del fallo esperado]`
 - **VERDE + Build**: `[salida resumida]` · **UI / Manual**: `[resultado o pendiente]`
-- **`verificar-cierre` (`G1–G4`)**: `[PASA / NO PASA — ancla <hash>, 0 tests alterados]`
+- **`verificar-cierre.mjs` (`G1–G4`)**: `[PASA / NO PASA — ancla <hash>, 0 tests alterados, autoría OK]`
 
 ## 4. Revisión (`/revisar`) y Notas
 

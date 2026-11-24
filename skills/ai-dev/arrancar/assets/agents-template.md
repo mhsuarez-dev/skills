@@ -4,42 +4,42 @@
 
 ## Comandos y Verificación (Salida Sana Esperada)
 
-- **Instalar**: `[comando]`
-- **Desarrollo**: `[comando]`
-- **Build**: `[comando]` *(debe terminar sin errores)*
-- **Lint**: `[comando]` *(0 errores)*
-- **Tests acotados**: `[ej. npx vitest run <archivo> | pytest <archivo>]` *(todos en verde)*
+- **Instalar**: `[comando]` · **Desarrollo**: `[comando]`
+- **Build**: `[comando]` *(0 errores)* · **Lint**: `[comando]` *(0 errores)*
+- **Tests acotados**: `[ej. npx vitest run <archivo> | pytest <archivo>]` *(verde)*
 - **Tests completos / E2E**: `[comando]`
-- **Verificar cierre (`G1–G4`)**: `[comando a scripts/verificar-cierre]` *(veredicto `PASA`)*
+- **Verificar cierre (`G1–G4`)**: `node <ruta>/verificar-cierre.mjs` *(veredicto `PASA`)*
+- **Commit / Push (autoría GitHub)**: `node <ruta>/git-identidad.mjs --commit -m "..."` / `--push`
+- **Candado tests**: `node <ruta>/ai-dev-lock.mjs on --anchor <hash>` / `off`
 
-## Estructura y Mapa de Contexto (Leer solo lo necesario)
+## Mapa de Contexto (Leer solo lo necesario)
 
 | Si necesitas… | Lee únicamente… |
 | :--- | :--- |
 | Estado, versión espejo, próximos pasos | `MEMORY.md` completo |
 | Alcance macro, presupuesto, seguridad, decisiones caras | Sección puntual de `docs/PRD.md` |
 | Identidad visual / tokens UI | `docs/MARCA.md` |
-| Feature en curso (Intent, Plan, Contrato) | `tasks/<feature>.md` activa |
+| Feature en curso (Intent, Spec, Plan, Contrato) | `tasks/<feature>.md` activa |
 | Reglas de revisión independiente | `REVIEW.md` (si existe) |
 
 ## Equipo Persistente y Modelos Asignados
 
-| Rol | Archivo | Modelo / Tier |
-| :--- | :--- | :--- |
-| `coordinador` | `[ruta nativa]` | `[modelo elegido]` |
-| `trabajador` | `[ruta nativa]` | `[modelo elegido]` |
-| `tester` | `[ruta nativa]` | `[modelo elegido]` |
-| `explorador` | `[ruta nativa]` | `[modelo elegido]` |
-| `revisor` | `[ruta nativa]` | `[modelo elegido / cruzado]` |
+| Rol | Archivo | Modelo / Tier | Humo |
+| :--- | :--- | :--- | :--- |
+| `coordinador` | `[ruta nativa]` | `[modelo elegido]` | `[activo]` |
+| `trabajador` | `[ruta nativa]` | `[modelo elegido]` | `[VERIFICADO/NO VERIFICABLE]` |
+| `tester` | `[ruta nativa]` | `[modelo elegido]` | `[VERIFICADO/NO VERIFICABLE]` |
+| `explorador` | `[ruta nativa]` | `[modelo elegido]` | `[VERIFICADO/NO VERIFICABLE]` |
+| `revisor` | `[ruta nativa]` | `[modelo elegido / cruzado]` | `[VERIFICADO/NO VERIFICABLE]` |
 
-> **Rol por defecto (fallback)**: si esta sesión no fue iniciada con un rol especializado (`trabajador`, `tester`, `explorador`, `revisor` u otro agente seleccionado en la interfaz/CLI), lee `[ruta nativa de coordinador]` y adopta ese archivo como tu rol activo. Si ya operas bajo un rol explícito, ignora esta regla.
+> **Delegación obligatoria**: al delegar, pasar el modelo/rol de esta tabla en el parámetro nativo (`Model`/`subagent_type`; en Antigravity inyectar el cuerpo de `.agents/agents/<rol>.md`). Si esta sesión no inició con rol especializado, adoptar `[ruta nativa de coordinador]`.
 
 ## Reglas No Negociables
 
 1. **Seguridad**: secretos solo en variables de entorno (nunca leer/comitear `.env*`); validar entradas y mínimo privilegio (`docs/PRD.md` § 8).
-2. **Integridad de tests**: en toda feature/flujo/UX se aprueba lista → commit ancla (`tester`) → ROJO → código (`trabajador` corre tests pero **jamás edita archivos de test**, protegido por hook) → VERDE + `verificar-cierre`.
-3. **Micro-Tutor y preguntas**: 1–2 decisiones directo en chat; ≥ 3 en 2 turnos. Antes de decidir: 3–4 líneas (*Qué es · Por qué importa · Recomendación*). Al cierre: cápsula ≤ 150 palabras + 3 recursos solo si hay concepto nuevo. Sin auto-encadenar skills ni `push` sin permiso.
-4. **Autoría real en Git**: nunca comitear con `noreply@github.com` (`web-flow`) ni nombres genéricos (`Antigravity`); si falta identidad local, resolver `user.name`/`user.email` desde `git log`, `gh api user` (`<id>+<login>@users.noreply.github.com`) o preguntando al usuario.
+2. **2 Pausas + Integridad de tests**: en toda feature/flujo/UX → (1) pausar para revisar/ajustar Spec y Plan → (2) explicar tests en lenguaje llano y pausar hasta aprobación → commit ancla (`tester`) → ROJO → código (`trabajador`, tests bloqueados por hook) → VERDE + `verificar-cierre.mjs`.
+3. **Preguntas y Micro-Tutor**: herramienta nativa siempre que haya opciones (selección simple, múltiple o sucesivas); protocolo 2 turnos solo para PRD. Micro-Tutor: 3–4 líneas antes de decidir, cápsula ≤ 150 palabras al cierre (+ 3 recursos si hay concepto nuevo). Sin auto-encadenar ni `push` sin permiso.
+4. **Autoría real en Git**: todo commit y `push` va por `git-identidad.mjs` (cuenta `gh` autenticada, sin `GIT_AUTHOR_*` ajenos ni `Co-Authored-By` de IA).
 
 ## Errores que la IA Repite (Regla de la 2ª Vez)
 

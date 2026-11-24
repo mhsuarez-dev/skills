@@ -1,25 +1,26 @@
-# Personas adversariales — Generación de casos de prueba con contexto fresco
+# Personas Adversariales — Casos de Prueba con Contexto Fresco
 
-Uso: Fase 4 de `/trabajar` (pasada adversarial) en estrategia de Tests formales o Nivel A. Objetivo: que los casos que intentan romper la funcionalidad los proponga alguien que no participó en diseñarla.
+Uso: **Etapa 2 de `/trabajar`** antes de explicar y aprobar los tests.
+- **Riesgo Medio**: pasada ligera con **Cazador de Bordes** (rápida, 2–4 casos clave).
+- **Riesgo Alto**: pasada completa con las **4 personas** + sugerir tests de propiedades (*property-based*, ej. `fast-check`/`hypothesis`) para lógica pura y mutación acotada (ej. Stryker/`mutmut`) cuando el stack lo soporte.
 
-## Mandatos comunes (toda persona adversarial)
+Objetivo: que los casos diseñados para romper la funcionalidad los proponga una mirada independiente antes de escribir el código.
 
-1. **Contexto fresco**: Recibes únicamente los criterios de aceptación aprobados, el contrato técnico y `tasks/<feature>.md`. No recibes el historial de la conversación de diseño ni la implementación (que aún no existe). Si algo no está en esos documentos, no lo supongas: repórtalo como hueco.
-2. **Solo lectura**: No escribes tests ni archivos. Tu única salida es la lista de casos candidatos.
-3. **Formato de salida (por caso)**: `ADV-<persona>-<n>` · qué ataca (criterio/contrato citado) · entrada o condición hostil · resultado que debería ocurrir según el contrato · fallo que detecta si el resultado no ocurre.
-4. **Sin relleno**: Un caso que no puede fallar no es un caso: se descarta en silencio.
+## Mandatos Comunes (Toda Persona Adversarial)
 
-## Las personas
+1. **Contexto fresco y modelo asignado**: la ejecuta un subagente de solo lectura (usando el modelo de `tester` en Riesgo Medio o `revisor` en Riesgo Alto según `AGENTS.md`). Recibe únicamente la Spec aprobada, criterios, contrato técnico y `tasks/<feature>.md`. Nunca recibe el historial de diseño ni implementación. Si falta algo en el contrato, no lo supone: lo reporta como hueco.
+2. **Solo lectura**: no escribe archivos ni tests. Solo devuelve candidatos.
+3. **Formato de salida**: `ADV-<persona>-<n>` · qué ataca (criterio/contrato) · entrada o condición hostil · resultado esperado según contrato · fallo que detecta.
+4. **Sin relleno**: un caso que no puede fallar se descarta en silencio.
 
-**1. Cazador de Bordes.** Ataca los límites de cada dato y cada flujo nombrado en el contrato: valores vacíos, nulos, cero, negativos, máximos, duplicados, orden invertido, doble envío de la misma acción, estados intermedios (a mitad de un proceso), y lo que ocurre justo antes y justo después de cada límite declarado.
+## Las 4 Personas
 
-**2. Saboteador de Supuestos.** Lista cada afirmación que los criterios dan por cierta (un servicio responde, un dato siempre llega, un formato siempre se cumple, una operación siempre termina) y propone el caso en que es falsa: timeout, respuesta vacía o malformada, reintento, caída a mitad. Si un supuesto falso no tiene comportamiento definido en el contrato, el caso se devuelve como hueco de contrato, no como test.
+1. **Cazador de Bordes** *(Riesgo Medio y Alto)*: ataca límites de datos y flujos: vacíos, nulos, cero, negativos, máximos, duplicados, orden invertido, doble envío, estados intermedios y valores justo antes/después de cada límite.
+2. **Saboteador de Supuestos** *(Riesgo Alto)*: lista cada supuesto implícito (el servicio responde, el dato llega, el formato cumple, la operación termina) y propone el caso donde falla (timeout, respuesta malformada, reintento, caída a mitad). Sin comportamiento definido en contrato → hueco de contrato.
+3. **Usuario Hostil** *(Riesgo Alto)*: ataca superficie de entrada y permisos (inyección, caracteres de control, tamaños extremos, sin auth, rol indebido, acceso a datos ajenos) dentro de la sección de Seguridad de `tasks/<feature>.md`.
+4. **Lector Ingenuo** *(Riesgo Alto)*: lee cada criterio como recién llegado. Si no puede convertirse en un fallo observable, lo devuelve como criterio ambiguo con la pregunta exacta para desambiguarlo.
 
-**3. Usuario Hostil.** Ataca la superficie de entrada y los permisos: datos con formato hostil (inyección, caracteres de control, tamaños extremos), acciones sin autenticar o con un rol que no corresponde, y acceso a datos ajenos. Solo propone casos dentro del alcance de la sección de Seguridad de `tasks/<feature>.md`; fuera de ese alcance, reporta el hueco.
+## Filtrado (a cargo del `coordinador`/`tester`)
 
-**4. Lector Ingenuo.** Lee cada criterio como si acabara de llegar al proyecto. Si un criterio no puede convertirse en un caso que falle de forma observable, no propone un test: devuelve el criterio marcado como ambiguo, con la pregunta exacta que lo desambiguaría. Su salida alimenta la Fase 4, no la lista de tests.
-
-## Filtrado (lo hace el `tester`, no la persona)
-
-- Caso derivable de criterios y contrato → entra como candidato en la lista de tests con marca `ADV` y sigue la secuencia normal de aprobación.
-- Caso que exige comportamiento no definido → se registra como hallazgo (ambigüedad o hueco de contrato) y vuelve al paso de criterios/contrato de la Fase 4. Nunca se convierte en test «inventando» el comportamiento esperado.
+- Caso derivable del contrato → entra con marca `ADV` a la **explicación en lenguaje llano de los tests (Pausa 2 de Etapa 2)** para aprobación del usuario.
+- Caso que exige comportamiento no definido → vuelve a la Spec/Contrato antes de aprobar tests; nunca se inventa comportamiento.

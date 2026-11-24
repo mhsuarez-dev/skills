@@ -4,9 +4,9 @@ El nivel de riesgo lo define **qué toca el cambio** (impacto potencial), nunca 
 
 | Nivel | Qué tipo de cambios incluye | Testing en `/trabajar` y profundidad en `/revisar` |
 | :--- | :--- | :--- |
-| **Bajo** | Cosmético puro: colores, textos, forma, copy, estilos estáticos o refactor interno ya cubierto por tests. | Sin `tester` obligatorio (build + visual). En `/revisar` (opcional): pasada ligera + `verificar-cierre` + suite completa. |
-| **Medio** | **Cualquier cambio de feature, flujo o UX**, lógica nueva, APIs/integraciones, manejo de archivos o estado. | **Lleva `tester` + commit ancla + feedback loop protegido por hook**. En `/revisar` *(Recomendada)*: 3 pasadas estándar (`REVIEW.md`) + `verificar-cierre` + suite completa. |
-| **Alto** | Auth, autorización, pagos, datos personales/sensibles, migraciones de BD o pivote de decisiones caras de la PRD. | **Lleva `tester` + pasada adversarial (`ADV`) + chequeo anti-tests-mentirosos**. En `/revisar` *(Fuertemente recomendada)*: auditoría exhaustiva de seguridad + `verificar-cierre` + suite completa + aprobación explícita del usuario. |
+| **Bajo** | Cosmético puro: colores, textos, forma, copy, estilos estáticos o refactor interno ya cubierto por tests. | Sin `tester` obligatorio (edita `coordinador`, build + visual). En `/revisar` (opcional): pasada ligera + `verificar-cierre.mjs --no-tests` + suite completa. |
+| **Medio** | **Cualquier cambio de feature, flujo o UX**, lógica nueva, APIs/integraciones, manejo de archivos o estado. | **2 pausas (Spec/Plan → tests en llano) + pasada ligera de *Cazador de Bordes* + `tester` (ancla) + `trabajador` protegido + `verificar-cierre.mjs --verify-red`**. En `/revisar` *(Recomendada)*: 3 pasadas (`REVIEW.md`) + `verificar-cierre.mjs` + suite completa. |
+| **Alto** | Auth, autorización, pagos, datos personales/sensibles, migraciones de BD o pivote de decisiones caras de la PRD. | **2 pausas + pasada adversarial completa (4 personas `ADV`) + *property-based*/mutación acotada + `tester` (ancla y VERDE) + `--verify-red`**. En `/revisar` *(Fuertemente recomendada)*: auditoría exhaustiva de seguridad con modelo cruzado + `verificar-cierre.mjs` + suite completa. |
 
 ## Reglas
 1. **Ante duda, sube de nivel** (15 líneas en auth o pagos siempre es `Alto`).

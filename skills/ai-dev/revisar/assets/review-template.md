@@ -6,11 +6,11 @@
 - **`[Seguridad]`**: inyección, huecos de auth/autorización, secretos expuestos, PII en logs o errores.
 - **`[Cumplimiento]`**: el diff coincide con el Intent, Spec/Plan (`tasks/<feature>.md`) y convenciones de `AGENTS.md`.
 
-## Severidad (Semáforo)
+## Severidad (Semáforo → Veredicto)
 
-- **`🔴 Bloqueante`**: rompe comportamiento, fuga de datos o viola política/seguridad.
-- **`🟡 Atención`**: debilidad de robustez, test permisivo/insuficiente o deuda relevante.
-- **`🟢 Nit`**: estilo, formato o naming.
+- **`🔴 Bloqueante`**: rompe contrato/criterio principal, crash, fuga de datos o viola seguridad → **`RECHAZADO`**.
+- **`🟡 Atención`**: caso borde defensivo, debilidad de robustez, test permisivo o deuda relevante → **`APROBADO CON OBSERVACIONES`** (si `0 🔴`).
+- **`🟢 Nit`**: estilo, formato o naming → **`APROBADO`** (si `0 🔴` y `0 🟡`).
 
 ## Tope de Ruido y Exclusiones
 

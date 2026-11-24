@@ -1,6 +1,6 @@
 # Checklist de Descubrimiento Macro — `/arrancar`
 
-Dominios de la base del proyecto. Cada dominio cierra como `CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`. Aplica las Reglas Transversales (Micro-Tutor 3–4 líneas antes de decidir; preguntas 1–2 en chat, ≥ 3 en 2 turnos) de [agent-template.md](../../trabajar/references/agent-template.md).
+Dominios de la base del proyecto. Cada dominio cierra como `CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`. Aplica las Reglas Transversales (Micro-Tutor 3–4 líneas antes de decidir; herramienta nativa en preguntas con opciones; 2 turnos al aprobar el PRD) de [reglas.md](../../trabajar/references/reglas.md).
 
 ## Bloque 1 — Problema, Usuarios y Éxito
 1. **Problema y usuarios**: qué problema concreto resuelve, para qué roles y cómo lo resuelven hoy.

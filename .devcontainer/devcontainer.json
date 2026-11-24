@@ -1,8 +1,5 @@
 {
   "name": "mhsuarez-dev/skills",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
-  "features": {
-    "ghcr.io/devcontainers/features/powershell:1": {}
-  },
   "postCreateCommand": "git config core.hooksPath .githooks"
 }

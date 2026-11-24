@@ -8,16 +8,10 @@ if ! echo "$STAGED" | grep -Eq '^(skills/|evals/)'; then
   exit 0
 fi
 
-echo ">>> [pre-commit] Ejecutando evals deterministas..."
-if command -v pwsh >/dev/null 2>&1; then
-  pwsh -NoProfile -ExecutionPolicy Bypass -File evals/check-suite.ps1
-elif command -v powershell.exe >/dev/null 2>&1; then
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -File evals/check-suite.ps1
-elif command -v powershell >/dev/null 2>&1; then
-  powershell -NoProfile -ExecutionPolicy Bypass -File evals/check-suite.ps1
-elif command -v node >/dev/null 2>&1; then
+echo ">>> [pre-commit] Ejecutando evals deterministas (Node.js)..."
+if command -v node >/dev/null 2>&1; then
   node evals/check-suite.mjs
 else
-  echo "ERROR: No se encontró PowerShell (pwsh/powershell) ni Node.js (node) para ejecutar las evals." >&2
+  echo "ERROR: No se encontró Node.js (node >= 20) para ejecutar evals/check-suite.mjs." >&2
   exit 1
 fi

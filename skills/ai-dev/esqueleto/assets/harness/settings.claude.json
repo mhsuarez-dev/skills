@@ -1,10 +1,19 @@
 {
+  "includeCoAuthoredBy": false,
   "permissions": {
     "deny": [
-      "Read(.env*)",
-      "Read(./secrets/**)"
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(./secrets/**)",
+      "Read(./credentials/**)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/.ssh/**)"
     ],
     "allow": [
+      "Read(.env.example)",
+      "Read(.env.sample)",
+      "Read(.env.template)",
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)"
@@ -13,7 +22,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Write|Edit|Bash",
+        "matcher": "Write|Edit|MultiEdit|Bash",
         "hooks": [
           {
             "type": "command",

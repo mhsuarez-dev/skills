@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# commit-msg.sample — Elimina trailers Co-Authored-By de agentes/bots (copiar a .git/hooks/commit-msg y chmod +x)
+MSG_FILE="${1:-}"
+[ -z "$MSG_FILE" ] && exit 0
+[ ! -f "$MSG_FILE" ] && exit 0
+
+TMP_FILE="${MSG_FILE}.tmp.$$"
+grep -Eiv '^\s*Co-Authored-By:\s*.*(claude|anthropic|gemini|antigravity|openai|codex|copilot|cursor|bot|noreply@anthropic\.com)' "$MSG_FILE" > "$TMP_FILE" || true
+mv "$TMP_FILE" "$MSG_FILE"
+exit 0

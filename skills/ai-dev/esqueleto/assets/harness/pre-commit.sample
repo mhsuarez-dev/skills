@@ -1,16 +1,46 @@
 #!/usr/bin/env bash
-# pre-commit.sample — Copiar a .git/hooks/pre-commit (chmod +x)
+# pre-commit.sample — Capa agnóstica de seguridad y autoría (copiar a .git/hooks/pre-commit y chmod +x)
+set -u
+
 STAGED=$(git diff --cached --name-only)
 
-if echo "$STAGED" | grep -Eq '(^|/)\.env($|\.)' && ! echo "$STAGED" | grep -Eq '\.env\.(example|sample|template)$'; then
-  echo "BLOQUEADO: intento de comitear archivo .env con secretos." >&2
-  exit 1
-fi
+# 1. Bloquear secretos (.env*, claves privadas, carpetas secrets/credentials/.ssh)
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  base=$(basename "$file")
+  if echo "$base" | grep -Eiq '^\.env(\..+)?$' && ! echo "$base" | grep -Eiq '^\.env\.(example|sample|template|dist)$'; then
+    echo "BLOQUEADO: intento de comitear archivo de secretos ($file)." >&2
+    exit 1
+  fi
+  if echo "$file" | grep -Eiq '(^|/)(secrets|credentials|\.ssh|\.aws|\.gnupg)(/|$)|\.(pem|key|p12|pfx|jks)$|(^|/)id_(rsa|ed25519|ecdsa|dsa)$'; then
+    echo "BLOQUEADO: intento de comitear credenciales o clave privada ($file)." >&2
+    exit 1
+  fi
+done <<< "$STAGED"
 
+# 2. Bloquear edición de tests/configs si .ai-dev-lock-tests está activo
 if [ -f ".ai-dev-lock-tests" ]; then
-  TESTS=$(echo "$STAGED" | grep -E '(\.(test|spec)\.[a-zA-Z0-9]+$)|((^|/)(__tests__|tests|e2e)/)' || true)
+  TEST_RE='(\.(test|spec)\.[a-zA-Z0-9]+$)|((^|/)test_[^/]+\.py$)|(_(test|spec)\.(go|py|rs|rb|ts|tsx|js|jsx|mjs|cjs|dart)$)|((Test|Spec)\.(java|kt|kts|cs|php|swift|scala)$)|((^|/)(__tests__|__snapshots__|tests?|specs?|e2e|cypress|playwright)/)|((^|/)(vitest|jest|playwright|cypress|karma|ava)\.config\.[a-zA-Z0-9]+$)|((^|/)(pytest\.ini|conftest\.py|phpunit\.xml(\.dist)?|\.mocharc(\.[a-zA-Z0-9]+)?)$)'
+  TESTS=$(echo "$STAGED" | grep -E "$TEST_RE" || true)
   if [ -n "$TESTS" ]; then
     echo "BLOQUEADO (.ai-dev-lock-tests activo): no modifiques tests durante implementación: $TESTS" >&2
+    exit 1
+  fi
+fi
+
+# 3. Verificar autoría alineada con ai-dev.expectedEmail (si está configurado)
+EXPECTED_EMAIL=$(git config --local --get ai-dev.expectedEmail 2>/dev/null || true)
+if [ -n "$EXPECTED_EMAIL" ]; then
+  AUTHOR_IDENT=$(git var GIT_AUTHOR_IDENT 2>/dev/null || true)
+  COMMITTER_IDENT=$(git var GIT_COMMITTER_IDENT 2>/dev/null || true)
+  EXPECTED_LC=$(echo "$EXPECTED_EMAIL" | tr '[:upper:]' '[:lower:]')
+  AUTHOR_LC=$(echo "$AUTHOR_IDENT" | tr '[:upper:]' '[:lower:]')
+  COMMITTER_LC=$(echo "$COMMITTER_IDENT" | tr '[:upper:]' '[:lower:]')
+  if [[ "$AUTHOR_LC" != *"<$EXPECTED_LC>"* ]] || [[ "$COMMITTER_LC" != *"<$EXPECTED_LC>"* ]]; then
+    echo "BLOQUEADO: autoría git desalineada. Esperado <$EXPECTED_EMAIL>, recibido:" >&2
+    echo "  Autor:     $AUTHOR_IDENT" >&2
+    echo "  Committer: $COMMITTER_IDENT" >&2
+    echo "Usa 'node <ruta>/git-identidad.mjs --commit -m \"...\"' para limpiar variables GIT_*." >&2
     exit 1
   fi
 fi

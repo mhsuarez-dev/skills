@@ -2,7 +2,7 @@
   "ai-dev-guard": {
     "PreToolUse": [
       {
-        "matcher": "read_file|write_file|edit_file|run_command",
+        "matcher": ".*(read|view|write|edit|replace|create_file|patch|command|shell|bash|terminal).*",
         "hooks": [
           {
             "type": "command",

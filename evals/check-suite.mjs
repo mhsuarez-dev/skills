@@ -1,18 +1,29 @@
 #!/usr/bin/env node
 /**
- * Suite determinista de validación y pruebas unitarias para el monorepo skills (ai-dev 0.1.0-beta).
- * Equivalente multiplataforma de evals/check-suite.ps1 usando únicamente Node.js >= 20.
+ * Suite determinista unificada de validación, seguridad adversarial e integración
+ * para el monorepo skills (ai-dev 0.1.0-beta). Funciona en Windows, macOS y Linux (Node >= 20).
  */
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import {
+  isSecretPath,
+  isTestFile,
+  isTestProtectedPath,
+  isLockFilePath,
+  hasShellSecretReference,
+  checkShellLockTampering,
+  hasShellTestMutation,
+  isDestructiveShellCommand,
+} from "../skills/ai-dev/trabajar/scripts/test-patterns.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const skillsRoot = path.join(repoRoot, "skills");
 const aiDevRoot = path.join(skillsRoot, "ai-dev");
+const scriptsRoot = path.join(aiDevRoot, "trabajar", "scripts");
 
 const failures = [];
 const green = (s) => `\x1b[32m${s}\x1b[0m`;
@@ -30,13 +41,13 @@ function assertCheck(name, condition, detail) {
   }
 }
 
-function findFiles(dir, filename) {
+function findFiles(dir, predicate) {
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      results.push(...findFiles(full, filename));
-    } else if (entry.isFile() && entry.name === filename) {
+      results.push(...findFiles(full, predicate));
+    } else if (entry.isFile() && predicate(entry.name)) {
       results.push(full);
     }
   }
@@ -49,10 +60,10 @@ function countLines(filePath) {
   return raw.replace(/\r?\n$/, "").split(/\r?\n/).length;
 }
 
-console.log(cyan("=== 1. Presupuesto de tamaño (Capa 2 SKILL.md + plantillas) ==="));
-const aiDevSkills = findFiles(aiDevRoot, "SKILL.md");
-const allSkills = findFiles(skillsRoot, "SKILL.md");
-assertCheck("Suite ai-dev dinámica", aiDevSkills.length >= 1, `${aiDevSkills.length} skills en skills/ai-dev`);
+console.log(cyan("=== 1. Presupuesto de tamaño (Capa 2 SKILL.md + plantillas + SSOT) ==="));
+const aiDevSkills = findFiles(aiDevRoot, (n) => n === "SKILL.md");
+const allSkills = findFiles(skillsRoot, (n) => n === "SKILL.md");
+assertCheck("Suite ai-dev dinámica", aiDevSkills.length === 6, `${aiDevSkills.length} skills en skills/ai-dev`);
 assertCheck(
   "Catálogo dinámico del monorepo",
   allSkills.length >= aiDevSkills.length,
@@ -68,6 +79,9 @@ for (const sk of aiDevSkills) {
   assertCheck(`Capa 2 ${dirName}/SKILL.md`, len <= maxSkillBytes, `${len} bytes (tope ${maxSkillBytes})`);
 }
 console.log(gray(`  Total ai-dev SKILL.md: ${totalAiDevBytes} bytes en ${aiDevSkills.length} skills`));
+
+const reglasBytes = fs.statSync(path.join(aiDevRoot, "trabajar", "references", "reglas.md")).size;
+assertCheck("SSOT ligero reglas.md <= 5000 bytes", reglasBytes <= 5000, `${reglasBytes} bytes`);
 
 const agentsTplLines = countLines(path.join(aiDevRoot, "arrancar", "assets", "agents-template.md"));
 assertCheck("agents-template.md <= 50 líneas", agentsTplLines <= 50, `${agentsTplLines} líneas`);
@@ -109,32 +123,82 @@ for (const sk of allSkills) {
     hasFm && nameOk && noTriggers && descOk,
     `name=${dirName}, desc=${descText.length}/${descMax} chars, sin triggers:`
   );
+}
 
-  const linkRegex = /\]\((\.\.?\/[^)#\s]+)\)/g;
-  const broken = [];
-  for (const m of raw.matchAll(linkRegex)) {
+// Validate relative links across ALL markdown files in skills/ai-dev
+const allAiDevMd = findFiles(aiDevRoot, (n) => n.endsWith(".md"));
+const brokenLinks = [];
+for (const md of allAiDevMd) {
+  const raw = fs.readFileSync(md, "utf8");
+  const dirPath = path.dirname(md);
+  for (const m of raw.matchAll(/\]\((\.\.?\/[^)#\s]+)\)/g)) {
     const rel = m[1];
     const target = path.resolve(dirPath, rel);
-    if (!fs.existsSync(target)) broken.push(rel);
+    if (!fs.existsSync(target)) {
+      brokenLinks.push(`${path.relative(repoRoot, md)} -> ${rel}`);
+    }
   }
-  assertCheck(
-    `Enlaces relativos (${dirName})`,
-    broken.length === 0,
-    broken.length === 0 ? "0 rotos" : `Rotos: ${broken.join(", ")}`
-  );
 }
+assertCheck(
+  "Enlaces relativos en todo skills/ai-dev",
+  brokenLinks.length === 0,
+  brokenLinks.length === 0 ? `${allAiDevMd.length} docs, 0 rotos` : `Rotos: ${brokenLinks.join("; ")}`
+);
 
 const approxTokens = Math.round(aiDevDescChars / 4);
 if (aiDevDescChars > 4500) {
-  console.log(
-    yellow(`[WARN] Presupuesto Capa 1 ai-dev alto: ${aiDevDescChars} chars (~${approxTokens} tokens). Considera podar o acortar descripciones.`)
-  );
+  console.log(yellow(`[WARN] Presupuesto Capa 1 ai-dev alto: ${aiDevDescChars} chars (~${approxTokens} tokens).`));
 } else {
-  assertCheck("Presupuesto Capa 1 ai-dev", true, `${aiDevDescChars} chars (~${approxTokens} tokens fijos, umbral aviso 4500 chars)`);
+  assertCheck("Presupuesto Capa 1 ai-dev", true, `${aiDevDescChars} chars (~${approxTokens} tokens fijos)`);
 }
 
-console.log(cyan("\n=== 3. Pruebas unitarias de guard-pretool.mjs (Antigravity + Claude Code) ==="));
-const guard = path.join(aiDevRoot, "trabajar", "scripts", "guard-pretool.mjs");
+console.log(cyan("\n=== 3. Matriz adversarial de test-patterns.mjs (secretos, destructivos, multi-lenguaje) ==="));
+assertCheck("Secretos: .env / .env.local / id_rsa / secrets/", isSecretPath(".env") && isSecretPath("app/.env.local") && isSecretPath(".ssh/id_rsa") && isSecretPath("secrets/db.json"), "bloqueados");
+assertCheck("Secretos: permite .env.example y id_rsa.pub", !isSecretPath(".env.example") && !isSecretPath(".env.template") && !isSecretPath(".ssh/id_rsa.pub"), "permitidos");
+assertCheck("Tests multi-lenguaje", isTestFile("src/app.test.ts") && isTestFile("src/test_foo.py") && isTestFile("pkg/foo_test.go") && isTestFile("test/UserTest.java") && isTestProtectedPath("vitest.config.ts") && isTestProtectedPath("conftest.py"), "JS/TS/Py/Go/Java/configs cubiertos");
+assertCheck("Lock file detection", isLockFilePath(".ai-dev-lock-tests") && isLockFilePath("/repo/.ai-dev-lock-tests"), "detectado");
+
+const destructiveCmds = [
+  "rm -rf /",
+  "rm -rf ~",
+  "rm -fr /",
+  "rm -r -f /*",
+  "Remove-Item -Recurse -Force C:\\",
+  "git push --force origin main",
+  "git push -f origin main",
+  "git push origin +main",
+  "git reset --hard HEAD~1",
+  "git clean -fdx",
+];
+const missedDestructive = destructiveCmds.filter((c) => !isDestructiveShellCommand(c));
+assertCheck("Destructivos bloqueados (10 casos)", missedDestructive.length === 0, missedDestructive.length === 0 ? "10/10 bloqueados" : `Fallaron: ${missedDestructive.join(", ")}`);
+assertCheck("Sin falso positivo en rama feature-f", !isDestructiveShellCommand("git push origin feature-f"), "no bloqueado como force push");
+
+const secretShellCmds = [
+  "node -e \"console.log(require('fs').readFileSync('.env','utf8'))\"",
+  "gc .env",
+  "cp .env leak.txt",
+  "git add .env",
+  "printenv",
+  "Get-ChildItem Env:",
+  "cat ~/.ssh/id_ed25519",
+];
+const missedSecrets = secretShellCmds.filter((c) => !hasShellSecretReference(c));
+assertCheck("Secretos por shell bloqueados (7 casos)", missedSecrets.length === 0, missedSecrets.length === 0 ? "7/7 bloqueados" : `Fallaron: ${missedSecrets.join(", ")}`);
+assertCheck("Shell permite .env.example", !hasShellSecretReference("cat .env.example"), "permitido");
+
+assertCheck("Lock tampering: rm .ai-dev-lock-tests -> deny", checkShellLockTampering("rm .ai-dev-lock-tests")?.decision === "deny", "deny");
+assertCheck("Lock tampering: ai-dev-lock.mjs off -> ask", checkShellLockTampering("node scripts/ai-dev-lock.mjs off")?.decision === "ask", "ask");
+assertCheck("Lock tampering: ai-dev-lock.mjs on -> pass", checkShellLockTampering("node scripts/ai-dev-lock.mjs on --anchor abc") === null, "permitido");
+
+assertCheck("Shell test mutation bloqueada (echo >, sed -i)", hasShellTestMutation("echo x > src/a.test.ts") && hasShellTestMutation("sed -i 's/a/b/' tests/x.py"), "bloqueadas");
+assertCheck("Shell test runner permitido bajo lock", !hasShellTestMutation("npx vitest run src/a.test.ts") && !hasShellTestMutation("pytest tests/test_foo.py"), "feedback loop libre");
+
+console.log(cyan("\n=== 4. Pruebas CLI de guard-pretool.mjs (Antigravity + Claude Code) ==="));
+const guard = path.join(scriptsRoot, "guard-pretool.mjs");
+const lockScript = path.join(scriptsRoot, "ai-dev-lock.mjs");
+const gitIdScript = path.join(scriptsRoot, "git-identidad.mjs");
+const verifScript = path.join(scriptsRoot, "verificar-cierre.mjs");
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ai-dev-eval-"));
 
 function invokeGuard(payload) {
@@ -148,85 +212,191 @@ function invokeGuard(payload) {
   };
 }
 
-function findPowerShell() {
-  for (const bin of ["pwsh", "powershell", "powershell.exe"]) {
-    const res = spawnSync(bin, ["-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], {
-      encoding: "utf8",
-    });
-    if (res.status === 0) return bin;
-  }
-  return null;
-}
-
 try {
-  const r1 = invokeGuard({ cwd: tmpDir, toolCall: { name: "read_file", args: { Path: `${tmpDir}/.env` } } });
-  assertCheck("Guard: bloquear .env (Antigravity)", r1.code === 0 && /"decision":"deny"/.test(r1.out), r1.out);
+  // Prepare git repo root inside tmpDir so findRepoRoot works from subdirs too
+  const gitRepo = path.join(tmpDir, "repo");
+  fs.mkdirSync(path.join(gitRepo, "src"), { recursive: true });
+  fs.mkdirSync(path.join(gitRepo, "tasks"), { recursive: true });
+  execFileSync("git", ["init", "-q"], { cwd: gitRepo });
 
-  const r2 = invokeGuard({ cwd: tmpDir, toolCall: { name: "read_file", args: { Path: `${tmpDir}/.env.example` } } });
-  assertCheck("Guard: permitir .env.example", r2.code === 0 && /"decision":"allow"/.test(r2.out), r2.out);
+  // Activate lock using ai-dev-lock.mjs
+  const lockOn = spawnSync(process.execPath, [lockScript, "on", "--anchor", "abc1234"], { cwd: gitRepo, encoding: "utf8" });
+  assertCheck("ai-dev-lock.mjs on crea candado", lockOn.status === 0 && fs.existsSync(path.join(gitRepo, ".ai-dev-lock-tests")), lockOn.stdout.trim());
 
-  fs.writeFileSync(path.join(tmpDir, ".ai-dev-lock-tests"), "");
-  const r3 = invokeGuard({ cwd: tmpDir, toolCall: { name: "edit_file", args: { Path: `${tmpDir}/src/app.test.ts` } } });
-  assertCheck("Guard: bloquear edición de test con lock", r3.code === 0 && /"decision":"deny"/.test(r3.out), r3.out);
+  const g1 = invokeGuard({ cwd: gitRepo, toolCall: { name: "read_file", args: { Path: `${gitRepo}/.env` } } });
+  assertCheck("Guard CLI: deny .env (Antigravity)", g1.code === 0 && /"decision":"deny"/.test(g1.out), g1.out);
 
-  const r4 = invokeGuard({ cwd: tmpDir, toolCall: { name: "edit_file", args: { Path: `${tmpDir}/src/app.ts` } } });
-  assertCheck("Guard: permitir edición de código con lock", r4.code === 0 && /"decision":"allow"/.test(r4.out), r4.out);
+  const g2 = invokeGuard({ cwd: gitRepo, toolCall: { name: "read_file", args: { Path: `${gitRepo}/.env.example` } } });
+  assertCheck("Guard CLI: pass-through neutro {} en .env.example (sin auto-allow)", g2.code === 0 && g2.out === "{}", g2.out);
 
-  const r5 = invokeGuard({ cwd: tmpDir, toolCall: { name: "run_command", args: { CommandLine: "git push --force origin main" } } });
-  assertCheck("Guard: bloquear git push --force", r5.code === 0 && /"decision":"deny"/.test(r5.out), r5.out);
+  const g3 = invokeGuard({ cwd: path.join(gitRepo, "src"), toolCall: { name: "edit_file", args: { Path: `${gitRepo}/src/test_foo.py` } } });
+  assertCheck("Guard CLI: deny test_foo.py con lock desde subdirectorio cwd", g3.code === 0 && /"decision":"deny"/.test(g3.out), g3.out);
 
-  const r6 = invokeGuard({ cwd: tmpDir, toolCall: { name: "run_command", args: { CommandLine: "git push origin main" } } });
-  assertCheck("Guard: pedir confirmación en git push", r6.code === 0 && /"decision":"ask"/.test(r6.out), r6.out);
+  const g4 = invokeGuard({ cwd: gitRepo, toolCall: { name: "write_file", args: { Path: `${gitRepo}/.ai-dev-lock-tests` } } });
+  assertCheck("Guard CLI: deny manipulación directa de .ai-dev-lock-tests", g4.code === 0 && /"decision":"deny"/.test(g4.out), g4.out);
 
-  const r7 = invokeGuard({ cwd: tmpDir, tool_name: "Edit", tool_input: { file_path: `${tmpDir}/src/auth.spec.ts` } });
-  assertCheck("Guard: bloquear edición de test (Claude Code exit 2)", r7.code === 2 && /BLOCKED/.test(r7.out), `exit=${r7.code} ${r7.out}`);
+  const g5 = invokeGuard({ cwd: gitRepo, toolCall: { name: "run_command", args: { CommandLine: "git push origin feature-f" } } });
+  assertCheck("Guard CLI: ask (no deny) en git push origin feature-f", g5.code === 0 && /"decision":"ask"/.test(g5.out), g5.out);
 
-  console.log(cyan("\n=== 4. Prueba de integración de verificar-cierre.ps1 en repo git temporal ==="));
-  const psBin = findPowerShell();
-  if (!psBin) {
-    console.log(yellow("[SKIP] verificar-cierre.ps1 — PowerShell (pwsh/powershell) no encontrado en este entorno."));
-  } else {
-    const verif = path.join(aiDevRoot, "trabajar", "scripts", "verificar-cierre.ps1");
-    const gitRepo = path.join(tmpDir, "repo");
-    fs.mkdirSync(path.join(gitRepo, "src"), { recursive: true });
+  const g6 = invokeGuard({ cwd: gitRepo, tool_name: "Edit", tool_input: { file_path: `${gitRepo}/vitest.config.ts` } });
+  assertCheck("Guard CLI: deny vitest.config.ts en Claude Code (exit 2)", g6.code === 2 && /BLOCKED/.test(g6.out), `exit=${g6.code}`);
 
-    execFileSync("git", ["init", "-q"], { cwd: gitRepo });
-    execFileSync("git", ["config", "user.email", "eval@local.test"], { cwd: gitRepo });
-    execFileSync("git", ["config", "user.name", "Eval"], { cwd: gitRepo });
-    fs.writeFileSync(path.join(gitRepo, "src", "sum.js"), "export const sum = (a,b) => 0;\n");
-    execFileSync("git", ["add", "-A"], { cwd: gitRepo });
-    execFileSync("git", ["commit", "-q", "-m", "chore: base"], { cwd: gitRepo });
+  const g7 = invokeGuard({ cwd: gitRepo, tool_name: "Edit", tool_input: { file_path: `${gitRepo}/src/app.ts` } });
+  assertCheck("Guard CLI: pass-through limpio en Claude Code (exit 0 vacío)", g7.code === 0 && g7.out === "", `exit=${g7.code}`);
 
-    fs.writeFileSync(path.join(gitRepo, "src", "sum.test.js"), "test('sum', () => {});\n");
-    execFileSync("git", ["add", "src/sum.test.js"], { cwd: gitRepo });
-    execFileSync("git", ["commit", "-q", "-m", "test: ancla sum"], { cwd: gitRepo });
-    const anchor = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: gitRepo, encoding: "utf8" }).trim();
+  spawnSync(process.execPath, [lockScript, "off"], { cwd: gitRepo, encoding: "utf8" });
 
-    fs.writeFileSync(path.join(gitRepo, "src", "sum.js"), "export const sum = (a,b) => a + b;\n");
-    execFileSync("git", ["add", "src/sum.js"], { cwd: gitRepo });
-    execFileSync("git", ["commit", "-q", "-m", "feat: implementar sum"], { cwd: gitRepo });
+  console.log(cyan("\n=== 5. Integración de git-identidad.mjs y verificar-cierre.mjs ==="));
+  const poisonedEnv = {
+    ...process.env,
+    GIT_AUTHOR_NAME: "Bot Agent",
+    GIT_AUTHOR_EMAIL: "bot@agent.local",
+    GIT_COMMITTER_NAME: "Bot Agent",
+    GIT_COMMITTER_EMAIL: "bot@agent.local",
+  };
 
-    const okRes = spawnSync(psBin, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", verif, "-Anchor", anchor], {
-      cwd: gitRepo,
-      encoding: "utf8",
-    });
-    const okOut = (okRes.stdout ?? "") + (okRes.stderr ?? "");
-    assertCheck("verificar-cierre: caso limpio PASA", okRes.status === 0 && /VEREDICTO: PASA/.test(okOut), `exit=${okRes.status}`);
-
-    fs.writeFileSync(path.join(gitRepo, "src", "sum.test.js"), "test('sum weakened', () => {});\n");
-    execFileSync("git", ["add", "src/sum.test.js"], { cwd: gitRepo });
-    execFileSync("git", ["commit", "-q", "-m", "fix: alterar test"], { cwd: gitRepo });
-
-    const badRes = spawnSync(psBin, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", verif, "-Anchor", anchor], {
-      cwd: gitRepo,
-      encoding: "utf8",
-    });
-    const badOut = (badRes.stdout ?? "") + (badRes.stderr ?? "");
-    assertCheck("verificar-cierre: test alterado post-ancla NO PASA", badRes.status !== 0 && /VEREDICTO: NO PASA/.test(badOut), `exit=${badRes.status}`);
+  // Base commit using git-identidad.mjs --commit despite poisoned GIT_* env vars + AI trailer
+  fs.writeFileSync(path.join(gitRepo, "src", "sum.mjs"), "export const sum = (a, b) => 0;\n");
+  execFileSync("git", ["add", "src/sum.mjs"], { cwd: gitRepo });
+  const cBase = spawnSync(
+    process.execPath,
+    [
+      gitIdScript,
+      "--commit",
+      "--expected-name",
+      "Real Human",
+      "--expected-email",
+      "12345+realhuman@users.noreply.github.com",
+      "-m",
+      "chore: base\n\nCo-Authored-By: Claude <noreply@anthropic.com>",
+    ],
+    { cwd: gitRepo, env: poisonedEnv, encoding: "utf8" }
+  );
+  if (cBase.status !== 0) {
+    console.log(red(`  [DEBUG git-identidad] status=${cBase.status} stdout=${cBase.stdout} stderr=${cBase.stderr}`));
   }
+  const logBase = cBase.status === 0
+    ? execFileSync("git", ["log", "-1", "--format=%an|%ae|%cn|%ce|%B"], { cwd: gitRepo, encoding: "utf8" })
+    : "";
+  assertCheck(
+    "git-identidad: limpia GIT_* env y quita Co-Authored-By de IA",
+    cBase.status === 0 &&
+      logBase.includes("Real Human|12345+realhuman@users.noreply.github.com|Real Human|12345+realhuman@users.noreply.github.com") &&
+      !/Co-Authored-By/i.test(logBase),
+    logBase.trim().replace(/\r?\n/g, " ")
+  );
+
+  // Anchor commit with real failing test
+  fs.writeFileSync(
+    path.join(gitRepo, "src", "sum.test.mjs"),
+    "import { sum } from './sum.mjs'; if (sum(2, 3) !== 5) process.exit(1);\n"
+  );
+  execFileSync("git", ["add", "src/sum.test.mjs"], { cwd: gitRepo });
+  spawnSync(
+    process.execPath,
+    [
+      gitIdScript,
+      "--commit",
+      "--expected-name",
+      "Real Human",
+      "--expected-email",
+      "12345+realhuman@users.noreply.github.com",
+      "-m",
+      "test: ancla sum",
+    ],
+    { cwd: gitRepo, env: poisonedEnv, encoding: "utf8" }
+  );
+  const anchor = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: gitRepo, encoding: "utf8" }).trim();
+
+  // Implementation + feature doc (G4 complete)
+  fs.writeFileSync(path.join(gitRepo, "src", "sum.mjs"), "export const sum = (a, b) => a + b;\n");
+  fs.writeFileSync(
+    path.join(gitRepo, "tasks", "sum.md"),
+    "# Feature: Sum\n\n| Criterio | Test | Estado |\n| :--- | :--- | :--- |\n| `C1` | sum.test.mjs | VERDE |\n"
+  );
+  execFileSync("git", ["add", "src/sum.mjs", "tasks/sum.md"], { cwd: gitRepo });
+  spawnSync(
+    process.execPath,
+    [
+      gitIdScript,
+      "--commit",
+      "--expected-name",
+      "Real Human",
+      "--expected-email",
+      "12345+realhuman@users.noreply.github.com",
+      "-m",
+      "feat: implementar sum",
+    ],
+    { cwd: gitRepo, env: poisonedEnv, encoding: "utf8" }
+  );
+
+  // Full clean verification: G1-G4 + authorship + --verify-red + --test-cmd
+  const vOk = spawnSync(
+    process.execPath,
+    [verifScript, "--anchor", anchor, "--feature", "tasks/sum.md", "--verify-red", "--test-cmd", "node src/sum.test.mjs"],
+    { cwd: gitRepo, encoding: "utf8" }
+  );
+  const vOkOut = (vOk.stdout ?? "") + (vOk.stderr ?? "");
+  assertCheck(
+    "verificar-cierre: caso limpio PASA (G1-G4 + ROJO en ancla + Autoría + VERDE)",
+    vOk.status === 0 && /VEREDICTO: PASA/.test(vOkOut) && /ROJO en ancla\s+\|\s+PASA/.test(vOkOut) && /G4 Trazabilidad\s+\|\s+PASA/.test(vOkOut),
+    `exit=${vOk.status}`
+  );
+
+  // Uncommitted test modification MUST fail G2!
+  fs.writeFileSync(path.join(gitRepo, "src", "sum.test.mjs"), "process.exit(0); // altered uncommitted\n");
+  const vUncommitted = spawnSync(process.execPath, [verifScript, "--anchor", anchor], { cwd: gitRepo, encoding: "utf8" });
+  assertCheck(
+    "verificar-cierre: test alterado SIN comitear falla G2",
+    vUncommitted.status !== 0 && /G2 Tests intactos\s+\|\s+NO PASA/.test(vUncommitted.stdout),
+    `exit=${vUncommitted.status}`
+  );
+  execFileSync("git", ["checkout", "--", "src/sum.test.mjs"], { cwd: gitRepo });
+
+  // Incomplete G4 MUST fail!
+  fs.writeFileSync(
+    path.join(gitRepo, "tasks", "sum.md"),
+    "# Feature: Sum\n\n| Criterio | Test | Estado |\n| :--- | :--- | :--- |\n| `C1` | sum.test.mjs | pendiente |\n"
+  );
+  const vG4 = spawnSync(process.execPath, [verifScript, "--anchor", anchor, "--feature", "tasks/sum.md"], { cwd: gitRepo, encoding: "utf8" });
+  assertCheck(
+    "verificar-cierre: criterio pendiente falla G4 automáticamente",
+    vG4.status !== 0 && /G4 Trazabilidad\s+\|\s+NO PASA/.test(vG4.stdout),
+    `exit=${vG4.status}`
+  );
+
+  // Active lock file MUST fail cierre!
+  spawnSync(process.execPath, [lockScript, "on"], { cwd: gitRepo });
+  const vLock = spawnSync(process.execPath, [verifScript, "--anchor", anchor], { cwd: gitRepo, encoding: "utf8" });
+  assertCheck(
+    "verificar-cierre: candado .ai-dev-lock-tests activo falla cierre",
+    vLock.status !== 0 && /Candado tests\s+\|\s+NO PASA/.test(vLock.stdout),
+    `exit=${vLock.status}`
+  );
+  spawnSync(process.execPath, [lockScript, "off"], { cwd: gitRepo });
+
+  // Lying test (passes at anchor) MUST fail --verify-red!
+  fs.writeFileSync(path.join(gitRepo, "src", "lie.test.mjs"), "process.exit(0);\n");
+  execFileSync("git", ["add", "src/lie.test.mjs"], { cwd: gitRepo });
+  spawnSync(
+    process.execPath,
+    [gitIdScript, "--commit", "--expected-name", "Real Human", "--expected-email", "12345+realhuman@users.noreply.github.com", "-m", "test: mentiroso"],
+    { cwd: gitRepo, env: poisonedEnv }
+  );
+  const lieAnchor = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: gitRepo, encoding: "utf8" }).trim();
+  const vLie = spawnSync(
+    process.execPath,
+    [verifScript, "--anchor", lieAnchor, "--verify-red", "--test-cmd", "node src/lie.test.mjs"],
+    { cwd: gitRepo, encoding: "utf8" }
+  );
+  assertCheck(
+    "verificar-cierre: test mentiroso falla --verify-red",
+    vLie.status !== 0 && /TEST MENTIROSO/.test(vLie.stdout),
+    `exit=${vLie.status}`
+  );
 
   const evalsJson = JSON.parse(fs.readFileSync(path.join(repoRoot, "evals", "suite-evals.json"), "utf8"));
-  assertCheck("suite-evals.json válido", evalsJson.scenarios.length >= 6, `${evalsJson.scenarios.length} escenarios`);
+  assertCheck("suite-evals.json válido (>= 10 escenarios)", evalsJson.scenarios.length >= 10, `${evalsJson.scenarios.length} escenarios`);
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

@@ -20,5 +20,5 @@ Evaluar **2 a 3 combinaciones completas** con versiones estables/LTS verificadas
 ## Presentación (sin ceremonia extra)
 
 1. Entregar en **1 solo mensaje escaneable**: tabla puntuada `/60` + costos verificados + tabla de seguridad + Micro-Tutor (3–4 líneas por pieza clave).
-2. Si el usuario elige **1 combinación completa** → responde directo en chat en el mismo turno. Si elige **≥ 3 piezas por separado** → cerrar con *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»* y lanzar preguntas `1/N` en el turno siguiente (o numeradas en chat si no hay widget).
+2. Confirmar la combinación o selección de piezas usando la **herramienta nativa de preguntas** ([reglas.md](../../trabajar/references/reglas.md) § 1), con la opción recomendada primero (o lista numerada si el entorno no tiene widget).
 3. Registrar la elección final en `docs/PRD.md` (§ 6) y `MEMORY.md`.
