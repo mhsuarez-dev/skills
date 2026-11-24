@@ -34,15 +34,4 @@ jobs:
         run: node evals/check-suite.mjs
 
       - name: Verify skills.sh discovery (monorepo & ai-dev bundle)
-        shell: bash
-        run: |
-          EXPECTED_ALL=$(find skills -name "SKILL.md" | wc -l | tr -d ' ')
-          EXPECTED_SUITE=$(find skills/ai-dev -name "SKILL.md" | wc -l | tr -d ' ')
-
-          ALL_OUT=$(npx --yes skills add . --list)
-          echo "$ALL_OUT"
-          echo "$ALL_OUT" | grep -q "Found $EXPECTED_ALL skills"
-
-          SUITE_OUT=$(npx --yes skills add ./skills/ai-dev --list)
-          echo "$SUITE_OUT"
-          echo "$SUITE_OUT" | grep -q "Found $EXPECTED_SUITE skills"
+        run: node evals/check-discovery.mjs
