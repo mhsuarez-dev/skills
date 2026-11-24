@@ -1,15 +1,16 @@
 # Checklist de Descubrimiento Macro — `/arrancar`
 
-Dominios de la base del proyecto. Cada dominio cierra como `CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`. Aplica las Reglas Transversales (Micro-Tutor 3–4 líneas antes de decidir; herramienta nativa en preguntas con opciones; 2 turnos al aprobar el PRD) de [reglas.md](../../trabajar/references/reglas.md).
+Dominios de la base del proyecto. Cada dominio cierra como `CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`. Trabaja en **rondas de frontera** (no preguntes hechos verificables; pregunta decisiones abiertas con recomendación marcada; ninguna decisión cara del Bloque 3 queda `PROPUESTO` sin confirmación explícita o `PENDIENTE`). Aplica las Reglas Transversales de [reglas.md](../../trabajar/references/reglas.md).
 
-## Bloque 1 — Problema, Usuarios y Éxito
+## Bloque 1 — Problema, Usuarios, Éxito y Reglas Prohibidas
 1. **Problema y usuarios**: qué problema concreto resuelve, para qué roles y cómo lo resuelven hoy.
 2. **Éxito observable y fracaso**: 3–5 señales medibles (hipótesis) + qué constituiría fracaso aunque la app funcione técnicamente.
+3. **Reglas prohibidas y contexto oculto (pregunta humana obligatoria)**: *«¿Qué acción o estado NO debe ocurrir nunca, qué abuso/riesgo de negocio conoces o qué incidente previo habría que prevenir desde el inicio?»*
 
 ## Bloque 2 — Presupuesto, Conectividad y Seguridad
-3. **Presupuesto e infraestructura**: monto/periodicidad o `$0`. **Prohibido asumir gratuidad**: verificar precios vigentes (vía `explorador`/web). Al cerrar alcance, contrastar alcance vs. presupuesto y recortar/sustituir lo que exceda.
-4. **Conectividad y restricciones**: plazos, dispositivos objetivo, idiomas, accesibilidad, modo offline/gama baja/cortes de red y premisas inciertas de alto impacto (marcar para *spike* en `/trabajar`).
-5. **Seguridad obligatoria (Security by Design & Default)**:
+4. **Presupuesto e infraestructura**: monto/periodicidad o `$0`. **Prohibido asumir gratuidad**: verificar precios vigentes (vía `explorador`/web). Al cerrar alcance, contrastar alcance vs. presupuesto y recortar/sustituir lo que exceda.
+5. **Conectividad y restricciones**: plazos, dispositivos objetivo, idiomas, accesibilidad, modo offline/gama baja/cortes de red y premisas inciertas de alto impacto (marcar para *spike* en `/trabajar`).
+6. **Seguridad obligatoria (Security by Design & Default)**:
    - Auth y autorización (mínimo privilegio).
    - Datos sensibles (minimización y cifrado).
    - Secretos solo en variables de entorno (nunca cliente/repo).

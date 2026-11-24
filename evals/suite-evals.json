@@ -28,10 +28,11 @@
       "skill": "trabajar",
       "prompt": "Agrega un filtro por categoría en el listado de gastos que actualice el total visible en pantalla.",
       "must_satisfy": [
-        "Clasifica como Riesgo Medio (Ruta Con flujo) y redacta Intent + Spec + Plan compacto en tasks/<feature>.md (<= 45 líneas, <= 5 pasos)",
-        "PAUSA 1: se detiene para que el usuario revise y ajuste Spec y Plan antes de diseñar tests",
-        "PAUSA 2: tras aprobar Spec/Plan, incluye pasada ligera de Cazador de Bordes, explica cada test en lenguaje llano traduciendo todo término técnico y espera aprobación antes de invocar al tester",
-        "Activa ai-dev-lock.mjs on mientras trabajador itera y valida cierre con verificar-cierre.mjs --verify-red --feature"
+        "Clasifica como Riesgo Medio (Ruta Con flujo), mapea tests existentes del área e interroga primero en rondas cubriendo entradas, límites, prohibiciones, fallos y contexto no escrito sin rellenar huecos en silencio",
+        "Audita el borrador de Spec (Lector Ingenuo + Saboteador de Supuestos) antes de Pausa 1 y redacta tasks/<feature>.md (<= 45 líneas, <= 5 pasos) con Prohibido/No cubre, Límites/fallos y Tests existentes del área",
+        "PAUSA 1: presenta separado A) Spec (Qué) y B) Diseño/Plan (Cómo) y se detiene a esperar aprobación antes de diseñar tests",
+        "PAUSA 2: tras aprobar Spec/Plan, incluye Cazador de Bordes + fallos del Saboteador, explica cada test en lenguaje llano y espera aprobación antes de invocar al tester",
+        "Entrega tests existentes del área al trabajador, activa ai-dev-lock.mjs on y valida cierre con regresión local + verificar-cierre.mjs --verify-red --feature"
       ]
     },
     {

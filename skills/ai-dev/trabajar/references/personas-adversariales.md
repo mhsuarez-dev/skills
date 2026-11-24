@@ -1,8 +1,12 @@
 # Personas Adversariales — Casos de Prueba con Contexto Fresco
 
-Uso: **Etapa 2 de `/trabajar`** antes de explicar y aprobar los tests.
-- **Riesgo Medio**: pasada ligera con **Cazador de Bordes** (rápida, 2–4 casos clave).
-- **Riesgo Alto**: pasada completa con las **4 personas** + sugerir tests de propiedades (*property-based*, ej. `fast-check`/`hypothesis`) para lógica pura y mutación acotada (ej. Stryker/`mutmut`) cuando el stack lo soporte.
+Uso: **Etapa 2 de `/trabajar`** en dos momentos complementarios:
+- **Antes de Pausa 1 (auditoría del borrador de Spec)** — ver [interrogatorio-spec.md](./interrogatorio-spec.md):
+  - **Riesgo Medio**: chequeo estructurado de **Lector Ingenuo** (ambigüedades) + **Saboteador de Supuestos** (huecos de fallo/error) antes de mostrar Pausa 1.
+  - **Riesgo Alto**: subagente en contexto fresco con **Lector Ingenuo** + **Saboteador de Supuestos** sobre el borrador de Spec antes de Pausa 1.
+- **Después de Pausa 1 (antes de Pausa 2 — candidatos de tests)**:
+  - **Riesgo Medio**: pasada ligera con **Cazador de Bordes** + casos de error del **Saboteador de Supuestos** (2–4 casos clave).
+  - **Riesgo Alto**: pasada completa con las **4 personas** + sugerir tests de propiedades (*property-based*, ej. `fast-check`/`hypothesis`) para lógica pura y mutación acotada (ej. Stryker/`mutmut`) cuando el stack lo soporte.
 
 Objetivo: que los casos diseñados para romper la funcionalidad los proponga una mirada independiente antes de escribir el código.
 
@@ -15,10 +19,10 @@ Objetivo: que los casos diseñados para romper la funcionalidad los proponga una
 
 ## Las 4 Personas
 
-1. **Cazador de Bordes** *(Riesgo Medio y Alto)*: ataca límites de datos y flujos: vacíos, nulos, cero, negativos, máximos, duplicados, orden invertido, doble envío, estados intermedios y valores justo antes/después de cada límite.
-2. **Saboteador de Supuestos** *(Riesgo Alto)*: lista cada supuesto implícito (el servicio responde, el dato llega, el formato cumple, la operación termina) y propone el caso donde falla (timeout, respuesta malformada, reintento, caída a mitad). Sin comportamiento definido en contrato → hueco de contrato.
+1. **Cazador de Bordes** *(Riesgo Medio y Alto)*: ataca límites de datos y flujos: vacíos, nulos, cero, negativos, máximos, duplicados, orden invertido, doble envío, estados intermedios y los 4 valores límite (`mín-1`, `mín`, `máx`, `máx+1`).
+2. **Saboteador de Supuestos** *(Riesgo Medio y Alto)*: lista cada supuesto implícito (el servicio responde, el dato llega, el formato cumple, la operación termina) y propone el caso donde falla (timeout, respuesta malformada, reintento, caída a mitad). Sin comportamiento definido en Spec → hueco a resolver antes de aprobar.
 3. **Usuario Hostil** *(Riesgo Alto)*: ataca superficie de entrada y permisos (inyección, caracteres de control, tamaños extremos, sin auth, rol indebido, acceso a datos ajenos) dentro de la sección de Seguridad de `tasks/<feature>.md`.
-4. **Lector Ingenuo** *(Riesgo Alto)*: lee cada criterio como recién llegado. Si no puede convertirse en un fallo observable, lo devuelve como criterio ambiguo con la pregunta exacta para desambiguarlo.
+4. **Lector Ingenuo** *(Riesgo Medio y Alto — auditoría de Spec)*: lee cada criterio como recién llegado. Si no puede convertirse en un fallo observable o deja transiciones sin prohibir, lo devuelve como criterio ambiguo con la pregunta exacta para desambiguarlo.
 
 ## Filtrado (a cargo del `coordinador`/`tester`)
 

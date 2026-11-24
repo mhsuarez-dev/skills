@@ -31,26 +31,30 @@ Cada usuario usa **su propia clave** de [Google AI Studio](https://aistudio.goog
   gemini-api whoami
   ```
 
-## 2. Prioridad de modelos y reintentos (Free Tier)
+## 2. Prioridad de modelos, fail-fast y anti-cuelgues (Free Tier)
 
-Ejecutar **secuencialmente** (1 video por vez para evitar `429`/`503`) en este orden:
-1. `gemini-flash-lite-latest` *(siempre primero)*
-2. `gemini-flash-latest` *(segundo)*
-3. `gemini-3-flash-preview` *(fallback probado en Free Tier)*
-4. `gemini-3.1-flash-lite` *(último fallback)*
+Ejecutar **secuencialmente** (1 video por vez para evitar `429`/`503`) en este orden inicial:
+1. `gemini-flash-lite-latest` *(siempre primero por costo/cuota)*
+2. `gemini-3.1-flash-lite` *(segundo Flash-Lite)*
+3. `gemini-3-flash-preview` *(fallback rápido probado en Free Tier)*
+4. `gemini-flash-latest` *(último fallback)*
 
-- Ante HTTP `503` (alta demanda) o `429` transitorio: **reintentar 1 vez** tras pausa breve (4–8 s) antes de pasar al siguiente modelo.
+Reglas de eficiencia incorporadas en los scripts:
+- **Timeout duro por intento (`90 s` por defecto, ajustable)**: evita cuelgues largos cuando un modelo se queda bloqueado bajo carga. Si agota tiempo, el modelo se degrada al final de la cola para el resto del lote.
+- **Fail-fast horizontal (sin esperas muertas)**: en Pasada 1 hace 1 intento por modelo y ante `503`/`429` salta **de inmediato** al siguiente modelo sin dormir. Solo si toda la Pasada 1 falla por errores transitorios hace una pausa breve (`3 s`) y corre Pasada 2.
+- **Modelo ganador pegajoso (*sticky model*)**: el primer modelo que transcribe con éxito pasa al inicio de la lista para los videos siguientes del lote.
+- **Errores fatales y caché**: ante `401`/`403` aborta el lote al instante (`exit 3`); ante `404`/modelo inválido lo descarta toda la sesión; si `yt_<id>.md` ya existe (> 500 bytes), lo reutiliza salvo que se pase `-Force` (`YOUTUBE_FORCE=1`).
 - Evitar modelos sin cuota gratuita (ej. `gemini-4-neon` en Free Tier).
 
 ## 3. Ejecución en 1 comando (transcripción literal por defecto)
 
-- **Windows**: [scripts/analyze-youtube.ps1](./scripts/analyze-youtube.ps1)
+- **Windows**: [scripts/analyze-youtube.ps1](./scripts/analyze-youtube.ps1) *(opcionales: `-TimeoutSec 90`, `-Force`)*
   ```powershell
   powershell -ExecutionPolicy Bypass -File "<ruta_skill>/scripts/analyze-youtube.ps1" `
     -Urls "https://www.youtube.com/watch?v=ID1","https://www.youtube.com/watch?v=ID2" `
     -OutDir "<carpeta_salida>"
   ```
-- **macOS / Linux**: [scripts/analyze-youtube.sh](./scripts/analyze-youtube.sh)
+- **macOS / Linux**: [scripts/analyze-youtube.sh](./scripts/analyze-youtube.sh) *(opcionales: `YOUTUBE_TIMEOUT_SEC=90`, `YOUTUBE_FORCE=1`)*
   ```bash
   bash "<ruta_skill>/scripts/analyze-youtube.sh" "<carpeta_salida>" \
     "https://www.youtube.com/watch?v=ID1" "https://www.youtube.com/watch?v=ID2"

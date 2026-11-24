@@ -10,18 +10,20 @@
 - **Resultado esperado (hipótesis)**: [qué cambia para el usuario y cómo se mide]
 - **Afectados y restricciones**: [usuarios/módulos impactados, seguridad, límites]
 
-## 2. Spec, Contrato y Plan (≤ 5 pasos — Pausa 1)
+## 2. Spec (Qué) + Diseño y Plan (Cómo, ≤ 5 pasos — Pausa 1)
 
 - **Criterios verificables** (máx. 3 por bloque):
   - `C1`: [condición observable + cómo se verifica]
   - `C2`: [condición observable + cómo se verifica]
-- **Contrato técnico**: [firmas exactas de funciones/endpoints o selectores `data-testid`/`role`]
+- **Prohibido / No cubre**: [transiciones/acciones prohibidas que nunca deben ocurrir + exclusiones]
+- **Límites y fallos**: [fronteras exactas `mín/máx` inclusivas/exclusivas + qué ocurre ante error/timeout/dato inválido]
+- **Contrato técnico**: [firmas exactas o selectores `data-testid`/`role` — declarar si altera comportamiento]
 - **Archivos permitidos**: `[rutas exactas]` · **Patrón**: `[archivo modelo]`
+- **Tests existentes del área**: `[rutas de tests vecinos que cubren estos archivos, o "0 cobertura previa"]`
 - **Orden de trabajo (≤ 5 pasos)**:
   1. [ ] `T1` — [paso en 1 línea] · Ancla: `[hash]` · Impl: `[hash]`
   2. [ ] `T2` — [paso en 1 línea] · Ancla: `[hash]` · Impl: `[hash]`
-- **Riesgos y Seguridad**: [checks aplicables o `No aplica`]
-- **Setup de prueba**: `[comando exacto acotado]` · **Skill de dominio**: `[nombre o ninguna]`
+- **Riesgos y Seguridad**: [checks aplicables o `No aplica`] · **Setup de prueba**: `[comando acotado]` · **Skill**: `[nombre/ninguna]`
 
 ## 3. Trazabilidad (`G4`) y Evidencia Real (Tests aprobados en Pausa 2)
 

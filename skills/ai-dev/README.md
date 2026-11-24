@@ -12,7 +12,7 @@ npx skills add mhsuarez-dev/skills/skills/ai-dev
 
 ## Principios Clave
 
-- **Base macro en `/arrancar`, `Intent → Spec → Plan` con 2 pausas duras en `/trabajar`**: Pausa 1 para revisar/ajustar Spec y Plan (`tasks/<feature>.md` ≤ 45 líneas, bloques ≤ 5 pasos); Pausa 2 para entender cada test explicado en lenguaje llano (todo término técnico traducido) y aprobar antes de escribir una sola línea de test.
+- **Base macro en `/arrancar`, Interrogatorio Activo + `Intent → Spec → Plan` con 2 pausas duras en `/trabajar`**: rondas de frontera con 5 lentes (entradas, 4 valores límite, combinaciones, acciones prohibidas y fallos/contexto humano no escrito) + auditoría previa de Spec antes de Pausa 1 (separando Qué vs. Cómo en `tasks/<feature>.md` ≤ 45 líneas); Pausa 2 con tests en lenguaje llano y mapa de tests existentes al `trabajador` para frenar regresiones.
 - **Seguridad determinista multiplataforma (`.mjs` + hooks Git agnósticos)**: `guard-pretool.mjs` + `ai-dev-lock.mjs` + `pre-commit`/`commit-msg` bloquean secretos, comandos destructivos y edición de tests/configs en todos los lenguajes; `verificar-cierre.mjs` valida `G1–G4`, `--verify-red` (anti tests mentirosos) y autoría Git en un único script.
 - **Autoría Git garantizada**: `git-identidad.mjs` asegura que cada commit y `push` salgan con la cuenta de GitHub autenticada en `gh`, limpiando variables `GIT_AUTHOR_*`/`GIT_COMMITTER_*` y trailers `Co-Authored-By` de IA.
 - **Carga real de modelos por rol**: `/arrancar` descubre el catálogo en vivo, instancia los 5 roles con prueba de humo y cada delegación pasa explícitamente el modelo/rol de `AGENTS.md`.

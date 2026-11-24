@@ -8,7 +8,7 @@ Pasada adversarial con contexto fresco sobre `docs/PRD.md` recién generada, ant
 
 ## Mandato del revisor (solo lectura, sin cortesía)
 1. **Supuestos sin prueba**: toda afirmación presentada como hecho sin evidencia citada (precios, capacidades, integraciones, comportamiento de terceros).
-2. **Huecos funcionales**: casos de uso, errores y estados que un usuario real encontrará y la PRD no menciona.
+2. **Huecos funcionales y reglas prohibidas ausentes**: casos de uso, manejo de errores, estados prohibidos o abusos que un usuario real encontrará y la PRD no menciona.
 3. **Contradicciones internas**: ítems que se pisan entre secciones (alcance vs. presupuesto, historias vs. decisiones caras).
 4. **Ambigüedad operativa**: frases que dos implementadores razonables construirían de forma distinta.
 
@@ -17,5 +17,5 @@ Una lista numerada `RF-<n>`: hallazgo, sección de la PRD afectada y pregunta o 
 
 ## Qué hace el coordinador con la salida
 - Presenta los hallazgos en el reporte de cierre de `/arrancar` como ítems `PENDIENTES` y resuelve opciones cerradas con la herramienta nativa de preguntas ([reglas.md](../../trabajar/references/reglas.md) § 1).
-- Si se ejecutó esta pasada opcional, la PRD no se cierra con hallazgos `RF` sin respuesta del usuario: se resuelven, se aceptan como riesgo declarado o se postergan a `MEMORY.md`.
-- Esta pasada es opcional (recomendada en proyectos complejos o a pedido del usuario); cuando se ejecute, registrar el resultado en el reporte.
+- Toda respuesta del usuario se escribe en `docs/PRD.md` (nunca queda solo en el chat): los hallazgos `RF` se resuelven por escrito, se aceptan como riesgo declarado o se postergan a `MEMORY.md`.
+- **Recomendada por defecto** salvo proyectos triviales (ofrecerla explícitamente en el Turno N+1 del checkpoint humano); cuando se ejecute, registrar el resultado en el reporte.

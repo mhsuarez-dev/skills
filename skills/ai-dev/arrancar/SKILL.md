@@ -27,18 +27,17 @@ Lee `~/.ai-dev/APRENDIZAJES.md`. Si no existe, créalo automáticamente desde [a
 ### 1. Carpeta e Idea en bruto
 Acuerda nombre y ruta del directorio (pregunta abierta en chat) y créalo si no existe. Si el usuario trae una divagación abierta, ordénala primero en 2–3 caminos claros (pros/contras en 3–4 líneas c/u) y confirma cuál seguir con la herramienta nativa de preguntas.
 
-### 2. Entrevista macro en 5 bloques (`references/checklist-descubrimiento.md`)
-Recorre los dominios saltando lo que genuinamente `NO APLICA` (declarándolo). Aplica Micro-Tutor (3–4 líneas por decisión técnica) y usa la herramienta nativa cuando haya opciones cerradas:
-1. **Problema, usuarios y éxito/fracaso** (hipótesis medible).
+### 2. Entrevista macro en rondas y 5 bloques (`references/checklist-descubrimiento.md`)
+Recorre los dominios **por rondas de frontera** (solo preguntas cuyas prerrequisitos ya están cerrados; los hechos verificables los investiga el agente, no el usuario), saltando lo que genuinamente `NO APLICA` (declarándolo). Aplica Micro-Tutor (3–4 líneas por decisión técnica) y usa la herramienta nativa con recomendación cuando haya opciones cerradas. **Prohibido rellenar huecos críticos en silencio**: ninguna decisión cara del bloque 3 cierra como `PROPUESTO` sin confirmación explícita o marca `PENDIENTE`:
+1. **Problema, usuarios, éxito/fracaso y reglas prohibidas** (hipótesis medible + qué NO debe pasar nunca, abusos o contexto de negocio no escrito).
 2. **Presupuesto, conectividad y seguridad base** (verificar precios vigentes mediante búsqueda web / docs oficiales; nunca asumir gratuidad; Security by Design/Default + privacidad ante IA).
 3. **Decisiones caras y datos/integraciones** (plataforma, entidades centrales, auth, pagos, integraciones externas).
 4. **Alcance v1, exclusiones, pregunta de reuso y backlog vertical** (bloques de **≤ 5 ítems** de 1 línea sin recetar la solución; el #1 es siempre el esqueleto mínimo; contrastar alcance vs. presupuesto).
 5. **Estado de identidad visual** (`CON MATERIAL` / `SIN MATERIAL` / `PENDIENTE DE ENTREGA` / `NO APLICA`; el diseño visual se delega a `/marca`).
 
 ### 3. Checkpoint humano del PRD (Protocolo obligatorio de 2 turnos)
-- **Turno N (solo texto)**: lista el desglose completo por dominio con su estado (`CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`) y cierra exactamente con *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*.
-- **Turno N+1**: tras resolver dudas/ajustes, lanza la herramienta nativa de preguntas (o lista numerada si el entorno carece de widget) para aprobar el PRD.
-- *Opcional (proyectos complejos o a pedido, una vez escrita `docs/PRD.md` en Paso 4)*: pasada de contexto fresco ([revision-fresca-prd.md](./references/revision-fresca-prd.md)).
+- **Turno N (solo texto)**: lista el desglose completo por dominio con su estado (`CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`, señalando cualquier `PROPUESTO` pendiente de validar) y cierra exactamente con *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*.
+- **Turno N+1**: tras resolver dudas/ajustes, lanza la herramienta nativa de preguntas (o lista numerada si el entorno carece de widget) para aprobar el PRD y **ofrece activamente** (como opción recomendada salvo proyectos triviales) la pasada de contexto fresco ([revision-fresca-prd.md](./references/revision-fresca-prd.md)) al generar `docs/PRD.md` en Paso 4.
 
 ### 4. Selección, verificación de modelos y generación de artefactos
 1. **Explorar modelos en vivo**: sigue [agent-template.md](../trabajar/references/agent-template.md) § 2–3 según el entorno activo (Antigravity, Claude Code, OpenCode o Codex) sin inventar ni fijar IDs obsoletos. Presenta la tabla recomendada (incluyendo **modelo cruzado** en `revisor` si hay varios proveedores) y confirma/ajusta usando la herramienta nativa de preguntas.
