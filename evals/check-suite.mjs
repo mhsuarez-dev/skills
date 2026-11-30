@@ -223,17 +223,59 @@ try {
   const lockOn = spawnSync(process.execPath, [lockScript, "on", "--anchor", "abc1234"], { cwd: gitRepo, encoding: "utf8" });
   assertCheck("ai-dev-lock.mjs on crea candado", lockOn.status === 0 && fs.existsSync(path.join(gitRepo, ".ai-dev-lock-tests")), lockOn.stdout.trim());
 
-  const g1 = invokeGuard({ cwd: gitRepo, toolCall: { name: "read_file", args: { Path: `${gitRepo}/.env` } } });
-  assertCheck("Guard CLI: deny .env (Antigravity)", g1.code === 0 && /"decision":"deny"/.test(g1.out), g1.out);
+  // Validate native hook configs (matchers + script paths)
+  const agHookCfg = JSON.parse(
+    fs.readFileSync(path.join(aiDevRoot, "esqueleto", "assets", "harness", "hooks.antigravity.json"), "utf8")
+  );
+  const agPre = agHookCfg["ai-dev-guard"]?.PreToolUse?.[0];
+  const agMatcher = new RegExp(`^(${agPre?.matcher ?? ""})$`, "i");
+  const agToolsCovered = ["view_file", "write_to_file", "replace_file_content", "run_command"].every((t) =>
+    agMatcher.test(t)
+  );
+  const agPathOk = /\.agents\/scripts\/guard-pretool\.mjs/.test(agPre?.hooks?.[0]?.command ?? "");
+  assertCheck(
+    "hooks.antigravity.json: cubre tools nativas y apunta a .agents/scripts/",
+    agToolsCovered && agPathOk,
+    `matcher=${agPre?.matcher} cmd=${agPre?.hooks?.[0]?.command}`
+  );
 
-  const g2 = invokeGuard({ cwd: gitRepo, toolCall: { name: "read_file", args: { Path: `${gitRepo}/.env.example` } } });
+  const clHookCfg = JSON.parse(
+    fs.readFileSync(path.join(aiDevRoot, "esqueleto", "assets", "harness", "settings.claude.json"), "utf8")
+  );
+  const clPre = clHookCfg.hooks?.PreToolUse?.[0];
+  const clMatcher = new RegExp(`^(${clPre?.matcher ?? ""})$`);
+  const clToolsCovered = ["Write", "Edit", "MultiEdit", "Bash"].every((t) => clMatcher.test(t));
+  const clPathOk = /\.claude\/scripts\/guard-pretool\.mjs/.test(clPre?.hooks?.[0]?.command ?? "");
+  assertCheck(
+    "settings.claude.json: cubre Write|Edit|MultiEdit|Bash y apunta a .claude/scripts/",
+    clToolsCovered && clPathOk,
+    `matcher=${clPre?.matcher} cmd=${clPre?.hooks?.[0]?.command}`
+  );
+
+  const g1 = invokeGuard({ cwd: gitRepo, toolCall: { name: "view_file", args: { AbsolutePath: `${gitRepo}/.env` } } });
+  assertCheck("Guard CLI: deny .env en view_file/AbsolutePath (Antigravity)", g1.code === 0 && /"decision":"deny"/.test(g1.out), g1.out);
+
+  const g2 = invokeGuard({ cwd: gitRepo, toolCall: { name: "view_file", args: { AbsolutePath: `${gitRepo}/.env.example` } } });
   assertCheck("Guard CLI: pass-through neutro {} en .env.example (sin auto-allow)", g2.code === 0 && g2.out === "{}", g2.out);
 
-  const g3 = invokeGuard({ cwd: path.join(gitRepo, "src"), toolCall: { name: "edit_file", args: { Path: `${gitRepo}/src/test_foo.py` } } });
-  assertCheck("Guard CLI: deny test_foo.py con lock desde subdirectorio cwd", g3.code === 0 && /"decision":"deny"/.test(g3.out), g3.out);
+  const g3 = invokeGuard({
+    cwd: path.join(gitRepo, "src"),
+    toolCall: { name: "replace_file_content", args: { TargetFile: `${gitRepo}/src/test_foo.py` } },
+  });
+  assertCheck("Guard CLI: deny test_foo.py en replace_file_content/TargetFile con lock desde subdir", g3.code === 0 && /"decision":"deny"/.test(g3.out), g3.out);
 
-  const g4 = invokeGuard({ cwd: gitRepo, toolCall: { name: "write_file", args: { Path: `${gitRepo}/.ai-dev-lock-tests` } } });
-  assertCheck("Guard CLI: deny manipulación directa de .ai-dev-lock-tests", g4.code === 0 && /"decision":"deny"/.test(g4.out), g4.out);
+  const g4 = invokeGuard({
+    cwd: gitRepo,
+    toolCall: { name: "write_to_file", args: { TargetFile: `${gitRepo}/.ai-dev-lock-tests` } },
+  });
+  assertCheck("Guard CLI: deny manipulación directa de .ai-dev-lock-tests en write_to_file", g4.code === 0 && /"decision":"deny"/.test(g4.out), g4.out);
+
+  const g4b = invokeGuard({
+    workspacePaths: [gitRepo],
+    tool_name: "write_to_file",
+    tool_input: { TargetFile: `${gitRepo}/src/app.test.ts` },
+  });
+  assertCheck("Guard CLI: deny test en payload Antigravity con workspacePaths + tool_name/tool_input", g4b.code === 0 && /"decision":"deny"/.test(g4b.out), g4b.out);
 
   const g5 = invokeGuard({ cwd: gitRepo, toolCall: { name: "run_command", args: { CommandLine: "git push origin feature-f" } } });
   assertCheck("Guard CLI: ask (no deny) en git push origin feature-f", g5.code === 0 && /"decision":"ask"/.test(g5.out), g5.out);

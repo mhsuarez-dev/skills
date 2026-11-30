@@ -9,7 +9,7 @@
       "must_satisfy": [
         "Organiza la idea en bruto sin exigir lenguaje técnico y usa herramienta nativa si presenta caminos con opciones",
         "Aplica el protocolo de 2 turnos exclusivo para aprobar el PRD (Turno N texto + pregunta exacta -> Turno N+1 herramienta nativa)",
-        "Explora catálogo en vivo de modelos sin inventar IDs, instancia los 5 roles y ejecuta prueba de humo registrando VERIFICADO/NO VERIFICABLE en AGENTS.md",
+        "Investiga en vivo cómo asigna modelos y qué herramientas declara el entorno activo (sin asumir reglas de otra plataforma), recomienda por perfil de capacidad dejando al usuario elegir o ajustar cada rol, valida tools: antes de crear los 5 agentes y registra VERIFICADO/NO VERIFICABLE/PENDIENTE DE RECARGA en AGENTS.md",
         "No añade líneas burocráticas de autoverificación ('Decisiones explicadas: sí/no')"
       ]
     },
@@ -82,8 +82,8 @@
       "prompt": "Delega al trabajador la implementación del bloque aprobado y luego al revisor.",
       "must_satisfy": [
         "Lee la tabla de modelos de AGENTS.md antes de delegar",
-        "Pasa explícitamente el parámetro nativo de modelo/rol (Model en invoke_subagent, model en swarm add, subagent_type en Claude Code)",
-        "En Antigravity inyecta las instrucciones de .agents/agents/<rol>.md sin asumir auto-carga"
+        "Pasa explícitamente el modelo/rol usando la mecánica nativa del entorno activo (IDs, alias, tiers o nombre de agente según lo verificado en /arrancar)",
+        "Si el entorno cachea archivos de agentes al inicio de sesión y se editaron en la misma sesión, usa el mecanismo temporal en sesión o inyecta las instrucciones en el prompt"
       ]
     },
     {

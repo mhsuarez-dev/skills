@@ -34,7 +34,7 @@ try {
   process.exit(0);
 }
 
-const isAntigravity = Boolean(payload.toolCall);
+const isAntigravity = Boolean(payload.toolCall || payload.workspacePaths);
 const toolName = String(payload.toolCall?.name || payload.tool_name || "").toLowerCase();
 const args = payload.toolCall?.args || payload.tool_input || {};
 
@@ -46,9 +46,16 @@ const startDir =
 const repoRoot = findRepoRoot(startDir);
 
 const filePath = String(
-  args.Path || args.path || args.file_path || args.TargetFile || args.AbsolutePath || ""
+  args.TargetFile ||
+    args.AbsolutePath ||
+    args.file_path ||
+    args.Path ||
+    args.path ||
+    args.target_file ||
+    args.absolute_path ||
+    ""
 ).replace(/\\/g, "/");
-const cmd = String(args.CommandLine || args.command || "");
+const cmd = String(args.CommandLine || args.command || args.command_line || "");
 
 function pass() {
   if (isAntigravity) {

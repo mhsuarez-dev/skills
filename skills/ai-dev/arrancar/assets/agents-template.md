@@ -32,7 +32,7 @@
 | `explorador` | `[ruta nativa]` | `[modelo elegido]` | `[VERIFICADO/NO VERIFICABLE]` |
 | `revisor` | `[ruta nativa]` | `[modelo elegido / cruzado]` | `[VERIFICADO/NO VERIFICABLE]` |
 
-> **Delegación obligatoria**: al delegar, pasar el modelo/rol de esta tabla en el parámetro nativo (`Model`/`subagent_type`; en Antigravity inyectar el cuerpo de `.agents/agents/<rol>.md`). Si esta sesión no inició con rol especializado, adoptar `[ruta nativa de coordinador]`.
+> **Delegación obligatoria**: al delegar, pasar el modelo/rol de esta tabla mediante el parámetro nativo del entorno (y usar su mecanismo temporal en sesión si el entorno cachea archivos de agentes recién editados). Si esta sesión no inició con rol especializado, adoptar `[ruta nativa de coordinador]`.
 
 ## Reglas No Negociables
 

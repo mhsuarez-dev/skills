@@ -39,20 +39,24 @@ Recorre los dominios **por rondas de frontera** (solo preguntas cuyas prerrequis
 - **Turno N (solo texto)**: lista el desglose completo por dominio con su estado (`CONFIRMADO` / `PROPUESTO` / `PENDIENTE` / `NO APLICA`, señalando cualquier `PROPUESTO` pendiente de validar) y cierra exactamente con *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*.
 - **Turno N+1**: tras resolver dudas/ajustes, lanza la herramienta nativa de preguntas (o lista numerada si el entorno carece de widget) para aprobar el PRD y **ofrece activamente** (como opción recomendada salvo proyectos triviales) la pasada de contexto fresco ([revision-fresca-prd.md](./references/revision-fresca-prd.md)) al generar `docs/PRD.md` en Paso 4.
 
-### 4. Selección, verificación de modelos y generación de artefactos
-1. **Explorar modelos en vivo**: sigue [agent-template.md](../trabajar/references/agent-template.md) § 2–3 según el entorno activo (Antigravity, Claude Code, OpenCode o Codex) sin inventar ni fijar IDs obsoletos. Presenta la tabla recomendada (incluyendo **modelo cruzado** en `revisor` si hay varios proveedores) y confirma/ajusta usando la herramienta nativa de preguntas.
-2. **Escribir artefactos**:
+### 4. Descubrimiento del entorno, elección de modelos y generación de artefactos
+1. **Investigar cómo gestiona subagentes el entorno activo**: sigue [agent-template.md](../trabajar/references/agent-template.md) § 2 sin asumir mecánicas ni nombres de otra plataforma. Verifica en vivo (herramientas declaradas en sesión, esquema de subagentes, CLI/config local o docs oficiales del harness activo):
+   - formato y carpeta de agentes persistentes,
+   - nombres reales de `tools:` disponibles en la sesión,
+   - cómo asigna modelos a subagentes (ID exacto, `proveedor/modelo`, alias o tiers), si admite `effort`/razonamiento por subagente y si cachea definiciones al iniciar sesión.
+2. **Recomendar por perfil y permitir elegir al usuario**: traduce los 5 perfiles de capacidad (`coordinador`: Frontera; `revisor`: Frontera + **modelo cruzado** si hay varios proveedores; `trabajador` y `tester`: Equilibrado/rápido; `explorador`: Ligero/económico — evitando heredar o asignar el modelo más caro a los 5 roles por defecto cuando el entorno permita diferenciarlos) a los valores reales del entorno. Muestra la propuesta en tabla + nota breve de capacidades reales del harness (ej. soporte de `effort`) y usa la herramienta nativa de preguntas para que el usuario **acepte o personalice** el modelo de cada rol.
+3. **Escribir artefactos**:
    - `docs/PRD.md` desde [prd-template.md](./assets/prd-template.md) (`0.1.0 · pre-alfa`).
-   - `AGENTS.md` desde [agents-template.md](./assets/agents-template.md) (≤ 50 líneas, con tabla de modelos asignados).
+   - `AGENTS.md` desde [agents-template.md](./assets/agents-template.md) (≤ 50 líneas, con tabla de modelos elegidos).
    - `MEMORY.md` desde [memory-template.md](./assets/memory-template.md).
    - `tasks/.gitkeep`.
-   - **Los 5 archivos persistentes de agentes** en la carpeta y sintaxis del entorno (`.agents/agents/`, `.claude/agents/`, `.opencode/agents/` o `.codex/agents/`).
-3. **Prueba de humo de modelos**: invoca una comprobación trivial de solo lectura en los subagentes configurados pasando su modelo/rol según [reglas.md](../trabajar/references/reglas.md) § 4 y anota `VERIFICADO` o `NO VERIFICABLE` en la tabla de `AGENTS.md`.
+   - **Los 5 archivos persistentes de agentes** en la carpeta y sintaxis del entorno activo. **Obligatorio antes de escribirlos**: validar cada nombre de `tools:` contra las herramientas declaradas en la sesión (nunca usar nombres genéricos ni de otra plataforma) y redactar referencias agnósticas en el cuerpo para preguntas interactivas y web.
+4. **Prueba de humo de modelos**: invoca una comprobación trivial de solo lectura en los subagentes configurados usando el mecanismo nativo del entorno ([reglas.md](../trabajar/references/reglas.md) § 4) y anota `VERIFICADO`, `NO VERIFICABLE` o `PENDIENTE DE RECARGA` en `AGENTS.md`. Si el entorno cachea archivos al inicio de sesión, usa su mecanismo temporal en sesión si existe o márcalo para recarga.
 
 ### 5. Reporte de cierre
-- Archivos creados (1 línea c/u), tabla final de modelos por rol con estado de verificación e ítems `PENDIENTES`.
+- Archivos creados (1 línea c/u), tabla final de modelos elegidos por rol con estado de verificación e ítems `PENDIENTES`.
 - **Cápsula Micro-Tutor** (≤ 150 palabras; añade 3 recursos solo si hubo un concepto técnico nuevo clave).
-- Si el entorno requiere recargar agentes en sesión nueva (ej. OpenCode), indícalo en 1 línea.
+- Si el entorno cachea definiciones de agentes al iniciar sesión, indícalo en 1 línea (los cambios aplican al abrir una nueva sesión).
 - Pregunta siguiente paso con herramienta nativa (`/esqueleto` / `/marca` / pausar aquí).
 
 ---

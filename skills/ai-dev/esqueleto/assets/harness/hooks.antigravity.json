@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ./scripts/guard-pretool.mjs",
+            "command": "node ./.agents/scripts/guard-pretool.mjs",
             "timeout": 10
           }
         ]

@@ -27,11 +27,10 @@ SSOT ligero para las 6 skills. Roles persistentes y plataformas/modelos: ver [ag
 
 ## 4. Delegación y Carga Real de Modelos
 
-- Al delegar (`trabajador`, `tester`, `explorador`, `revisor`), leer la tabla de `AGENTS.md` y pasar el modelo/rol **explícitamente**:
-  - **Antigravity**: `.agents/agents/<rol>.md` no se auto-carga; inyectar su cuerpo en `Prompt` (o `define_subagent`) + `Model` explícito en `invoke_subagent` (o `model` en `swarm add`).
-  - **Claude Code**: invocar siempre con `subagent_type: "<rol>"`.
-  - **OpenCode / Codex**: invocar por nombre de agente registrado.
-- Prohibido delegar sin fijar el modelo asignado (salvo `inherit` declarado). El **`revisor`** siempre se invoca en **contexto limpio** (jamás recibe historial conversacional) y con modelo cruzado cuando exista. En Ruta Directa edita el `coordinador`; en Ruta Con flujo delegan `tester` y `trabajador`.
+- Al delegar (`trabajador`, `tester`, `explorador`, `revisor`), leer la tabla de `AGENTS.md` y pasar el modelo/rol **explícitamente** usando el mecanismo nativo del entorno verificado en `/arrancar` (ver [agent-template.md](./agent-template.md) § 2–3):
+  - **Con parámetro de modelo en invocación** (ej. Antigravity `invoke_subagent` / `swarm`): pasar el valor admitido por el entorno; si el entorno cachea archivos de agentes al inicio de sesión, usar su mecanismo temporal en sesión (`define_subagent` con tools nativas o inyectar cuerpo en `Prompt`) tras crear/editar archivos.
+  - **Por rol registrado** (ej. Claude Code `subagent_type: "<rol>"`, OpenCode o Codex por nombre de agente): invocar siempre por el nombre registrado para aplicar su configuración.
+- Prohibido delegar sin respetar el modelo asignado en `AGENTS.md`. El **`revisor`** siempre se invoca en **contexto limpio** (jamás recibe historial conversacional) y con modelo cruzado cuando exista. En Ruta Directa edita el `coordinador`; en Ruta Con flujo delegan `tester` y `trabajador`.
 
 ## 5. Economía de Contexto, Cierre Unificado y Regla de la 2ª Vez
 
