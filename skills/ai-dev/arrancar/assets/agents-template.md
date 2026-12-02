@@ -19,7 +19,7 @@
 | Estado, versión espejo, próximos pasos | `MEMORY.md` completo |
 | Alcance macro, presupuesto, seguridad, decisiones caras | Sección puntual de `docs/PRD.md` |
 | Identidad visual / tokens UI | `docs/MARCA.md` |
-| Feature en curso (Intent, Spec, Plan, Contrato) | `tasks/<feature>.md` activa |
+| Feature en curso (`intent`, `spec`, `plan`) | `tasks/<feature>/` activa |
 | Reglas de revisión independiente | `REVIEW.md` (si existe) |
 
 ## Equipo Persistente y Modelos Asignados
@@ -37,8 +37,8 @@
 ## Reglas No Negociables
 
 1. **Seguridad**: secretos solo en variables de entorno (nunca leer/comitear `.env*`); validar entradas y mínimo privilegio (`docs/PRD.md` § 8).
-2. **2 Pausas + Integridad de tests**: en toda feature/flujo/UX → (1) pausar para revisar/ajustar Spec y Plan → (2) explicar tests en lenguaje llano y pausar hasta aprobación → commit ancla (`tester`) → ROJO → código (`trabajador`, tests bloqueados por hook) → VERDE + `verificar-cierre.mjs`.
-3. **Preguntas y Micro-Tutor**: herramienta nativa siempre que haya opciones (selección simple, múltiple o sucesivas); protocolo 2 turnos solo para PRD. Micro-Tutor: 3–4 líneas antes de decidir, cápsula ≤ 150 palabras al cierre (+ 3 recursos si hay concepto nuevo). Sin auto-encadenar ni `push` sin permiso.
+2. **3 Pausas + Integridad de tests**: en toda feature/flujo/UX → ≥ 4 preguntas previas (`intent.md`) → (1) resumen claro de `spec.md` → (2) `plan.md` → (3) tests clave uno a uno con métodos alternativos en widget → ancla (`tester`) → ROJO → código (`trabajador`, tests bloqueados por hook) → VERDE + `verificar-cierre.mjs`.
+3. **Claridad, opciones cortas y Micro-Tutor**: toda respuesta en lenguaje claro/compacto (traduciendo términos técnicos). Widget nativo siempre con opciones ≤ 6–8 palabras (~45–50 chars); protocolo 2 turnos solo para PRD. Cápsula ≤ 150 palabras al cierre (+ 3 recursos si hay concepto nuevo). Sin auto-encadenar ni `push` sin permiso.
 4. **Autoría real en Git**: todo commit y `push` va por `git-identidad.mjs` (cuenta `gh` autenticada, sin `GIT_AUTHOR_*` ajenos ni `Co-Authored-By` de IA).
 
 ## Errores que la IA Repite (Regla de la 2ª Vez)

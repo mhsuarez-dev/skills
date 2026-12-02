@@ -21,7 +21,7 @@ Skill informativa para retomar el proyecto sin depender del historial del chat. 
 Por defecto el `coordinador` recolecta directamente con lectura dirigida (más rápido y económico en tokens). Delega en el subagente `explorador` (pasando su modelo de `AGENTS.md`) **solo** si el usuario pide un «paneo global» o el repo requiere barrer múltiples carpetas.
 
 - **Nivel 1 (siempre)**: `MEMORY.md` completo · encabezado de `docs/PRD.md` (fuente autoritativa de versión/fase) · git solo lectura (`git status`, `git log -n 10 --oneline`, `git tag`) · comprobar existencia de `.ai-dev-lock-tests` (o correr `ai-dev-lock.mjs status`, ya que `.gitignore` lo oculta a `git status`).
-- **Nivel 2 (solo si aplica)**: `tasks/*.md` marcadas en curso/reabiertas/sin evidencia (las cerradas con evidencia no se abren) · `docs/PRD.md` (§ Backlog/Hitos) solo si discrepa con `MEMORY.md` o si el usuario pregunta por alcance.
+- **Nivel 2 (solo si aplica)**: `tasks/<feature>/plan.md` (o `tasks/*.md` legados) marcados en curso/reabiertos/sin evidencia (los cerrados con evidencia no se abren) · `docs/PRD.md` (§ Backlog/Hitos) solo si discrepa con `MEMORY.md` o si el usuario pregunta por alcance.
 - **Código fuente**: no se lee salvo consulta puntual.
 
 ## Reporte Ejecutivo (5 bloques concisos)

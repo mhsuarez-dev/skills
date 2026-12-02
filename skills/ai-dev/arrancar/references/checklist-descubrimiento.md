@@ -18,13 +18,13 @@ Dominios de la base del proyecto. Cada dominio cierra como `CONFIRMADO` / `PROPU
    - Retención/borrado y privacidad ante APIs externas o LLMs.
 
 ## Bloque 3 — Decisiones Caras y Datos Conceptuales
-6. **Decisiones caras de revertir**: plataforma (web, móvil, escritorio, PWA), entidades centrales (nivel conceptual, sin esquema detallado), auth/roles, pagos/pasarela e integraciones externas/MCPs.
-7. **Origen y fuente de verdad de datos** (los contratos finos se postergan a `/trabajar`).
+7. **Decisiones caras de revertir**: plataforma (web, móvil, escritorio, PWA), entidades centrales (nivel conceptual, sin esquema detallado), auth/roles, pagos/pasarela e integraciones externas/MCPs.
+8. **Origen y fuente de verdad de datos** (los contratos finos se postergan a `/trabajar`).
 
 ## Bloque 4 — Alcance v1, Reuso y Backlog Vertical
-8. **Dentro de v1 y Fuera de alcance** (exclusiones explícitas contra sobreingeniería).
-9. **Pregunta de reuso (obligatoria)**: *«¿Qué parte de este alcance se resuelve con código, librerías o servicios existentes sin escribir código nuevo?»* (registrar respuesta en la PRD).
-10. **Backlog e hitos**: intenciones verticales de 1 línea agrupadas en **bloques de ≤ 5 ítems** (sin recetar la solución ni exigir formato rígido). Ítem #1 = esqueleto mínimo funcional.
+9. **Dentro de v1 y Fuera de alcance** (exclusiones explícitas contra sobreingeniería).
+10. **Pregunta de reuso (obligatoria)**: *«¿Qué parte de este alcance se resuelve con código, librerías o servicios existentes sin escribir código nuevo?»* (registrar respuesta en la PRD).
+11. **Backlog e hitos**: intenciones verticales de 1 línea agrupadas en **bloques de ≤ 5 ítems** (sin recetar la solución ni exigir formato rígido). Ítem #1 = esqueleto mínimo funcional.
 
 ## Bloque 5 — Identidad Visual (Solo inventario)
-11. **Material existente**: logo, manual, paleta HEX, tipografías, mockups o referencias. Registrar solo el estado (`CON MATERIAL` / `SIN MATERIAL` / `PENDIENTE DE ENTREGA` / `NO APLICA`). No diseñar paleta en `/arrancar`.
+12. **Material existente**: logo, manual, paleta HEX, tipografías, mockups o referencias. Registrar solo el estado (`CON MATERIAL` / `SIN MATERIAL` / `PENDIENTE DE ENTREGA` / `NO APLICA`). No diseñar paleta en `/arrancar`.

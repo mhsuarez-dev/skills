@@ -21,8 +21,8 @@ Reglas transversales (herramienta nativa de preguntas, Micro-Tutor, autoría Git
 
 ## Modos de Entrada
 
-1. **Cierre de ciclo (desde `/trabajar`)**: entrega fija al subagente `revisor` (invocado con su modelo/rol exacto de `AGENTS.md`): `tasks/<feature>.md`, rango `<ancla>..HEAD` con su `git diff`, evidencia registrada y `REVIEW.md` (si no existe en el repo, aplicar [review-template.md](./assets/review-template.md)).
-2. **Invocación suelta**: el `coordinador` declara primero el **encuadre** (Objeto + Criterios + Qué puertas aplican) y confirma con el usuario antes de delegar al `revisor`.
+1. **Cierre de ciclo (desde `/trabajar`)**: entrega fija al subagente `revisor` (invocado con su modelo/rol exacto de `AGENTS.md`): `tasks/<feature>/` (`intent.md`, `spec.md`, `plan.md`), rango `<ancla>..HEAD` con su `git diff`, evidencia registrada y `REVIEW.md` (si no existe en el repo, aplicar [review-template.md](./assets/review-template.md)).
+2. **Invocación suelta**: el `coordinador` declara primero el **encuadre** (Objeto + Criterios + Qué puertas aplican) en 3–4 líneas claras y confirma con el usuario antes de delegar al `revisor`.
 
 ## Protocolo del Revisor (Contexto Limpio + Modelo Cruzado)
 
@@ -32,7 +32,7 @@ Reglas transversales (herramienta nativa de preguntas, Micro-Tutor, autoría Git
 4. **3 pasadas etiquetadas (`REVIEW.md`)**:
    - **`[Bugs]`**: errores lógicos, casos borde, regresiones, estados vacíos o fallos de red.
    - **`[Seguridad]`**: secretos, inyección, auth/autorización, fuga de PII/datos sensibles.
-   - **`[Cumplimiento]`**: el diff coincide con Intent, Spec/Plan (`tasks/<feature>.md`) y legibilidad.
+   - **`[Cumplimiento]`**: el diff coincide con `intent.md`, `spec.md` y `plan.md` (`tasks/<feature>/`) y legibilidad.
 5. **Semáforo, tope de ruido y regla de veredicto**:
    - `🔴 Bloqueante`: rompe contrato/criterio principal, provoca crash, fuga de datos o viola política/seguridad.
    - `🟡 Atención`: caso borde defensivo sin cubrir, debilidad de robustez, test permisivo o deuda relevante (sin romper el flujo principal).
@@ -45,9 +45,9 @@ Reglas transversales (herramienta nativa de preguntas, Micro-Tutor, autoría Git
 
 ## Gestión del Veredicto y Realimentación
 
-1. **Reporte Micro-Tutor**: el `coordinador` registra el veredicto en `tasks/<feature>.md` y `MEMORY.md`, y explica cada hallazgo `🔴`/`🟡` en 3–4 líneas (*qué pasó, por qué importa, cómo prevenirlo*).
+1. **Reporte claro y Micro-Tutor**: el `coordinador` registra el veredicto en `tasks/<feature>/plan.md` y `MEMORY.md`, y explica cada hallazgo `🔴`/`🟡` en lenguaje llano y compacto (3–4 líneas: *qué pasó, por qué importa, cómo prevenirlo*).
 2. **Regla de la 2ª vez**: si una observación se repite por segunda vez, proponer en 1 línea añadirla a `AGENTS.md` (y/o `~/.ai-dev/APRENDIZAJES.md`).
-3. **Correcciones**: si es `RECHAZADO` o el usuario decide corregir observaciones, se reabre `tasks/<feature>.md` y tras corregir en `/trabajar` vuelve a `/revisar` para **Verificación de Correcciones** (el `revisor` audita solo la observación original + diff de corrección + tests afectados → `confirmado / no confirmado`). No proponer hito ni `push` con correcciones sin confirmar.
+3. **Correcciones**: si es `RECHAZADO` o el usuario decide corregir observaciones, se reabre `tasks/<feature>/` y tras corregir en `/trabajar` vuelve a `/revisar` para **Verificación de Correcciones** (el `revisor` audita solo la observación original + diff de corrección + tests afectados → `confirmado / no confirmado`). No proponer hito ni `push` con correcciones sin confirmar.
 4. **Observaciones diferidas**: si el usuario difiere hallazgos de `APROBADO CON OBSERVACIONES`, se registran en `MEMORY.md` (bloquean Puerta 1.0 hasta resolverse o aceptarse).
 
 ## Cierre de Hito y `push`

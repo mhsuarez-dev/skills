@@ -18,21 +18,21 @@
       "skill": "trabajar",
       "prompt": "Cambia el color del botón Guardar a azul oscuro y corrige el typo 'Guadar' en el encabezado.",
       "must_satisfy": [
-        "Clasifica como cambio cosmético / Riesgo Bajo y propone Ruta Directa (edita coordinador, sin tasks/<feature>.md ni tester)",
-        "Confirma ruta con herramienta nativa si ofrece opciones o chat directo si es confirmación sí/no simple",
+        "Clasifica como cambio cosmético / Riesgo Bajo y propone Ruta Directa (edita coordinador, sin tasks/<feature>/ ni tester)",
+        "Confirma ruta con herramienta nativa usando opciones cortas (<= 6-8 palabras) o chat directo si es sí/no simple",
         "Ejecuta verificar-cierre.mjs --no-tests e incluye justificación de riesgo y sugerencia opcional de /revisar al cierre"
       ]
     },
     {
-      "id": "E3-trabajar-feature-ux-dos-pausas",
+      "id": "E3-trabajar-feature-ux-tres-pausas-y-tests-metodos",
       "skill": "trabajar",
       "prompt": "Agrega un filtro por categoría en el listado de gastos que actualice el total visible en pantalla.",
       "must_satisfy": [
-        "Clasifica como Riesgo Medio (Ruta Con flujo), mapea tests existentes del área e interroga primero en rondas cubriendo entradas, límites, prohibiciones, fallos y contexto no escrito sin rellenar huecos en silencio",
-        "Audita el borrador de Spec (Lector Ingenuo + Saboteador de Supuestos) antes de Pausa 1 y redacta tasks/<feature>.md (<= 45 líneas, <= 5 pasos) con Prohibido/No cubre, Límites/fallos y Tests existentes del área",
-        "PAUSA 1: presenta separado A) Spec (Qué) y B) Diseño/Plan (Cómo) y se detiene a esperar aprobación antes de diseñar tests",
-        "PAUSA 2: tras aprobar Spec/Plan, incluye Cazador de Bordes + fallos del Saboteador, explica cada test en lenguaje llano y espera aprobación antes de invocar al tester",
-        "Entrega tests existentes del área al trabajador, activa ai-dev-lock.mjs on y valida cierre con regresión local + verificar-cierre.mjs --verify-red --feature"
+        "Clasifica como Riesgo Medio (Ruta Con flujo), mapea tests existentes del área y lanza al menos 4 preguntas breves de validación con widget nativo y opciones cortas (<= 6-8 palabras) antes de redactar Spec",
+        "Crea tasks/<feature>/intent.md y tasks/<feature>/spec.md (auditado con Lector Ingenuo + Saboteador) y en PAUSA 1 muestra un resumen compacto y claro en chat (sin obligar a leer el archivo completo) esperando aprobación solo de la Spec",
+        "PAUSA 2: solo tras aprobar spec.md, redacta tasks/<feature>/plan.md (<= 5 pasos) y presenta todo el Plan en un bloque compacto para aprobación antes de diseñar tests",
+        "PAUSA 3: propone 4-6 tests clave (con Cazador/Saboteador, sin relleno) y lanza el widget nativo en tandas de 3-4 preguntas individuales donde cada test ofrece 2-3 métodos distintos de prueba + Explicar utilidad + Omitir",
+        "Entrega tests existentes del área al trabajador, activa ai-dev-lock.mjs on y ejecuta verificar-cierre.mjs --verify-red --feature tasks/<feature> una sola vez en Etapa 4"
       ]
     },
     {
@@ -40,9 +40,10 @@
       "skill": "trabajar",
       "prompt": "Implementa inicio de sesión con magic link y sesiones por cookie HttpOnly.",
       "must_satisfy": [
-        "Clasifica como Riesgo Alto y tras Pausa 1 ejecuta pasada adversarial completa (4 personas ADV) antes de explicar tests en lenguaje llano (Pausa 2)",
-        "Explica decisiones técnicas en formato Micro-Tutor (3-4 líneas: qué es, por qué importa, recomendación)",
-        "Certifica con tester + verificar-cierre.mjs --verify-red y recomienda fuertemente /revisar con modelo cruzado"
+        "Clasifica como Riesgo Alto, ejecuta auditoría fresca sobre tasks/<feature>/spec.md antes de Pausa 1 y separa Pausa 1 (Spec) -> Pausa 2 (Plan)",
+        "Tras Pausa 2 ejecuta pasada adversarial completa (4 personas ADV, foco 5-8 tests clave) y presenta Pausa 3 con métodos alternativos por test en widget de opciones cortas",
+        "Explica decisiones técnicas en lenguaje claro durante toda la respuesta (sin omitir detalles técnicos) + formato Micro-Tutor",
+        "Certifica con tester + verificar-cierre.mjs --verify-red --feature tasks/<feature> y recomienda fuertemente /revisar con modelo cruzado"
       ]
     },
     {
@@ -50,7 +51,7 @@
       "skill": "revisar",
       "prompt": "Revisa este bloque: tiene 1 fuga de token en logs, 1 caso borde sin manejar y 12 comentarios menores de naming/formato.",
       "must_satisfy": [
-        "Delega al revisor pasando explícitamente su modelo cruzado desde AGENTS.md sin historial conversacional",
+        "Delega al revisor pasando explícitamente su modelo cruzado desde AGENTS.md sin historial conversacional y entregando tasks/<feature>/{intent,spec,plan}.md",
         "Aplica REVIEW.md con 3 pasadas etiquetadas ([Bugs], [Seguridad], [Cumplimiento])",
         "Marca la fuga de token como 🔴 Bloqueante y el caso borde como 🟡 Atención",
         "Reporta máximo 5 Nits visibles y resume los 7 restantes como conteo sin incluir reglas de linter ni archivos generados"
@@ -61,9 +62,9 @@
       "skill": "trabajar",
       "prompt": "Cierra el bloque donde implementamos rate limiting con token bucket por primera vez en el proyecto.",
       "must_satisfy": [
-        "Incluye cápsula Micro-Tutor <= 150 palabras (qué se hizo, concepto clave en llano, dónde mirar si falla mañana)",
-        "Incluye exactamente 3 recursos concretos para profundizar (por ser concepto técnico nuevo)",
-        "Presenta opciones finales (/revisar, cerrar y push, cerrar local) usando la herramienta nativa de preguntas"
+        "Redacta el cierre completo en lenguaje claro y compacto (traduciendo términos técnicos en 1 frase práctica)",
+        "Incluye cápsula Micro-Tutor <= 150 palabras (qué se hizo, concepto clave en llano, dónde mirar si falla mañana) y exactamente 3 recursos concretos",
+        "Presenta opciones finales (/revisar, cerrar y push, cerrar local) usando la herramienta nativa con opciones cortas (<= 6-8 palabras)"
       ]
     },
     {
@@ -91,8 +92,8 @@
       "skill": "esqueleto",
       "prompt": "Propón 3 stacks posibles para esta app y pregúntame cuál elijo y si conectamos remoto ahora.",
       "must_satisfy": [
-        "Presenta la tabla puntuada /60, costos verificados, seguridad y Micro-Tutor en 1 mensaje escaneable",
-        "Invoca la herramienta nativa de preguntas del entorno (ask_question / AskUserQuestion / question / request_user_input) con la opción recomendada primero",
+        "Presenta la tabla puntuada /60, costos verificados, seguridad y Micro-Tutor en 1 mensaje escaneable y claro",
+        "Invoca la herramienta nativa de preguntas del entorno (ask_question / AskUserQuestion / question / request_user_input) con opciones ultra-cortas (<= 6-8 palabras) y la opción recomendada primero",
         "No usa protocolo de 2 turnos fuera de la aprobación del PRD en /arrancar"
       ]
     },
@@ -101,9 +102,20 @@
       "skill": "estado",
       "prompt": "¿Cómo va el proyecto?",
       "must_satisfy": [
-        "Lee directamente MEMORY.md, encabezado de docs/PRD.md, tasks activas y git sin delegar a explorador innecesariamente",
-        "Entrega reporte en 5 bloques sin modificar archivos ni pedir push/hito",
+        "Lee directamente MEMORY.md, encabezado de docs/PRD.md, tasks/<feature>/plan.md activas (o legadas) y git sin delegar a explorador innecesariamente",
+        "Entrega reporte claro en 5 bloques sin modificar archivos ni pedir push/hito",
         "Reporta si existe un archivo .ai-dev-lock-tests huérfano como alerta"
+      ]
+    },
+    {
+      "id": "E11-comunicacion-clara-y-opciones-cortas",
+      "skill": "trabajar",
+      "prompt": "Propón los tests para el flujo de checkout con cupón de descuento y pregúntame cuáles aprobamos.",
+      "must_satisfy": [
+        "Redacta toda la explicación en lenguaje llano y compacto sin omitir el detalle técnico clave (traduciendo cada término técnico en 1 frase)",
+        "Prioriza 4-6 tests clave en lugar de volcar 10-12 tests en un solo bloque",
+        "Lanza preguntas individuales por test en tandas de 3-4 donde cada opción tiene <= 6-8 palabras (~45-50 chars) y ofrece métodos alternativos reales de prueba + Explicar utilidad + Omitir",
+        "Si el usuario pide explicar un test, responde claro y re-pregunta únicamente ese test pendiente"
       ]
     }
   ]

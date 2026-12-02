@@ -4,7 +4,7 @@
 
 - **`[Bugs]`**: errores lógicos, casos borde rotos, regresiones sutiles, fallos de red/estados vacíos.
 - **`[Seguridad]`**: inyección, huecos de auth/autorización, secretos expuestos, PII en logs o errores.
-- **`[Cumplimiento]`**: el diff coincide con el Intent, Spec/Plan (`tasks/<feature>.md`) y convenciones de `AGENTS.md`.
+- **`[Cumplimiento]`**: el diff coincide con `intent.md`, `spec.md` y `plan.md` (`tasks/<feature>/`) y convenciones de `AGENTS.md`.
 
 ## Severidad (Semáforo → Veredicto)
 

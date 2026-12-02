@@ -86,8 +86,14 @@ assertCheck("SSOT ligero reglas.md <= 5000 bytes", reglasBytes <= 5000, `${regla
 const agentsTplLines = countLines(path.join(aiDevRoot, "arrancar", "assets", "agents-template.md"));
 assertCheck("agents-template.md <= 50 líneas", agentsTplLines <= 50, `${agentsTplLines} líneas`);
 
-const featureTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "feature-template.md"));
-assertCheck("feature-template.md <= 45 líneas", featureTplLines <= 45, `${featureTplLines} líneas`);
+const intentTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "intent-template.md"));
+assertCheck("intent-template.md <= 20 líneas", intentTplLines <= 20, `${intentTplLines} líneas`);
+
+const specTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "spec-template.md"));
+assertCheck("spec-template.md <= 30 líneas", specTplLines <= 30, `${specTplLines} líneas`);
+
+const planTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "plan-template.md"));
+assertCheck("plan-template.md <= 35 líneas", planTplLines <= 35, `${planTplLines} líneas`);
 
 const reviewTplLines = countLines(path.join(aiDevRoot, "revisar", "assets", "review-template.md"));
 assertCheck("review-template.md <= 25 líneas", reviewTplLines <= 25, `${reviewTplLines} líneas`);
@@ -350,13 +356,20 @@ try {
   );
   const anchor = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: gitRepo, encoding: "utf8" }).trim();
 
-  // Implementation + feature doc (G4 complete)
+  // Implementation + feature folder (tasks/sum/{intent,spec,plan}.md) + legacy file
   fs.writeFileSync(path.join(gitRepo, "src", "sum.mjs"), "export const sum = (a, b) => a + b;\n");
+  fs.mkdirSync(path.join(gitRepo, "tasks", "sum"), { recursive: true });
+  fs.writeFileSync(path.join(gitRepo, "tasks", "sum", "intent.md"), "# Intent: Sum\n");
+  fs.writeFileSync(path.join(gitRepo, "tasks", "sum", "spec.md"), "# Spec: Sum\n");
   fs.writeFileSync(
-    path.join(gitRepo, "tasks", "sum.md"),
-    "# Feature: Sum\n\n| Criterio | Test | Estado |\n| :--- | :--- | :--- |\n| `C1` | sum.test.mjs | VERDE |\n"
+    path.join(gitRepo, "tasks", "sum", "plan.md"),
+    "# Plan: Sum\n\n| Criterio | Test | Estado |\n| :--- | :--- | :--- |\n| `C1` | sum.test.mjs | VERDE |\n"
   );
-  execFileSync("git", ["add", "src/sum.mjs", "tasks/sum.md"], { cwd: gitRepo });
+  fs.writeFileSync(
+    path.join(gitRepo, "tasks", "legacy.md"),
+    "# Feature: Legacy\n\n| Criterio | Test | Estado |\n| :--- | :--- | :--- |\n| `C1` | sum.test.mjs | VERDE |\n"
+  );
+  execFileSync("git", ["add", "src/sum.mjs", "tasks/sum", "tasks/legacy.md"], { cwd: gitRepo });
   spawnSync(
     process.execPath,
     [
@@ -372,17 +385,29 @@ try {
     { cwd: gitRepo, env: poisonedEnv, encoding: "utf8" }
   );
 
-  // Full clean verification: G1-G4 + authorship + --verify-red + --test-cmd
+  // Full clean verification: G1-G4 (folder tasks/sum) + authorship + --verify-red + --test-cmd
   const vOk = spawnSync(
     process.execPath,
-    [verifScript, "--anchor", anchor, "--feature", "tasks/sum.md", "--verify-red", "--test-cmd", "node src/sum.test.mjs"],
+    [verifScript, "--anchor", anchor, "--feature", "tasks/sum", "--verify-red", "--test-cmd", "node src/sum.test.mjs"],
     { cwd: gitRepo, encoding: "utf8" }
   );
   const vOkOut = (vOk.stdout ?? "") + (vOk.stderr ?? "");
   assertCheck(
-    "verificar-cierre: caso limpio PASA (G1-G4 + ROJO en ancla + Autoría + VERDE)",
+    "verificar-cierre: caso limpio PASA con carpeta tasks/<feature> (G1-G4 + ROJO + Autoría + VERDE)",
     vOk.status === 0 && /VEREDICTO: PASA/.test(vOkOut) && /ROJO en ancla\s+\|\s+PASA/.test(vOkOut) && /G4 Trazabilidad\s+\|\s+PASA/.test(vOkOut),
     `exit=${vOk.status}`
+  );
+
+  // Backward compatibility: legacy single-file tasks/legacy.md MUST still pass G4
+  const vLegacy = spawnSync(
+    process.execPath,
+    [verifScript, "--anchor", anchor, "--feature", "tasks/legacy.md"],
+    { cwd: gitRepo, encoding: "utf8" }
+  );
+  assertCheck(
+    "verificar-cierre: compatibilidad legada tasks/<feature>.md PASA G4",
+    vLegacy.status === 0 && /G4 Trazabilidad\s+\|\s+PASA/.test(vLegacy.stdout),
+    `exit=${vLegacy.status}`
   );
 
   // Uncommitted test modification MUST fail G2!
@@ -395,12 +420,12 @@ try {
   );
   execFileSync("git", ["checkout", "--", "src/sum.test.mjs"], { cwd: gitRepo });
 
-  // Incomplete G4 MUST fail!
+  // Incomplete G4 in tasks/sum/plan.md MUST fail!
   fs.writeFileSync(
-    path.join(gitRepo, "tasks", "sum.md"),
-    "# Feature: Sum\n\n| Criterio | Test | Estado |\n| :--- | :--- | :--- |\n| `C1` | sum.test.mjs | pendiente |\n"
+    path.join(gitRepo, "tasks", "sum", "plan.md"),
+    "# Plan: Sum\n\n| Criterio | Test | Estado |\n| :--- | :--- | :--- |\n| `C1` | sum.test.mjs | pendiente |\n"
   );
-  const vG4 = spawnSync(process.execPath, [verifScript, "--anchor", anchor, "--feature", "tasks/sum.md"], { cwd: gitRepo, encoding: "utf8" });
+  const vG4 = spawnSync(process.execPath, [verifScript, "--anchor", anchor, "--feature", "tasks/sum"], { cwd: gitRepo, encoding: "utf8" });
   assertCheck(
     "verificar-cierre: criterio pendiente falla G4 automáticamente",
     vG4.status !== 0 && /G4 Trazabilidad\s+\|\s+NO PASA/.test(vG4.stdout),
