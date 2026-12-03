@@ -2,8 +2,8 @@
 name: trabajar
 description: >-
   Flujo adaptativo en 3 carriles: Directo (cambios menores sin ceremonia),
-  Guiado (clarificación, Spec+Plan, tests en multi-select y caché caliente) y
-  Blindado (riesgo Alto con candado de tests). Usar ante /trabajar.
+  Guiado (2 turnos Intent/Spec, Plan en 1 turno, tests en multi-select y caché
+  caliente) y Blindado (riesgo Alto con candado de tests). Usar ante /trabajar.
 compatibility: Agnóstica (Antigravity, Claude Code, OpenCode, Codex y entornos Agent Skills).
 metadata:
   version: "0.2.0-beta"
@@ -23,26 +23,28 @@ Reglas (opciones cortas, claridad + rigor técnico, Micro-Tutor, caché): [regla
 
 ## Carril `Directo` (Cero Ceremonia)
 - Sin `tasks/`, sin TDD ceremonial ni subagentes.
-- Si hay una duda puntual, pregunta breve; si no, edita directo en sesión principal, corre tests existentes + build, comitea con `git-identidad.mjs --commit`, deja 1 línea en `MEMORY.md` **solo si aporta valor** y entrega resumen breve.
+- Si hay duda puntual, pregunta breve; si no, edita directo en sesión principal, corre tests existentes + build, comitea con `git-identidad.mjs --commit`, deja 1 línea en `MEMORY.md` **solo si aporta valor** y entrega resumen breve.
 
-## Carriles `Guiado` y `Blindado` (Paso a Paso Claro)
+## Carriles `Guiado` y `Blindado` (Sin Saltar Turnos)
+*(Prohibido lanzar Intent, Spec y Plan juntos en un solo turno. Respeta esta secuencia).*
 
-### Paso 1 — Clarificación Dinámica
-- Pregunta en widget **solo huecos o decisiones reales** que el código no responde (bordes, reglas de negocio, prohibiciones; en `Blindado` añade casos adversariales de seguridad/permisos). Sin cuotas fijas.
+### Turno 1 — Clarificar `Intent` (2–3 preguntas, obligatorio)
+- Haz **2–3 preguntas** en widget (opciones cortas ≤ 6–8 palabras + recomendación) para afinar **para qué sirve, qué enfoque prefiere y qué queda fuera**. Espera respuesta antes de armar la Spec.
 
-### Paso 2 — Spec + Plan (`tasks/<slug>.md`)
-- Crea **1 archivo** `tasks/<slug>.md` ([task-template.md](./assets/task-template.md): `Intent`, `Spec`, `Plan` ≤ 5 pasos y `G4`).
-- Muestra en el chat un **resumen claro de Spec y Plan** (sin obligar a abrir el archivo) y aprueba en widget (`(Recomendada) Aprobar Plan` / `Ajustar` / `Cancelar`). *(En `Blindado`, aprueba Spec antes de Plan si hay reglas críticas complejas).*
+### Turno 2 — Clarificar `Spec` (2–3 preguntas, obligatorio)
+- Con el Intent confirmado, haz **2–3 preguntas** en widget sobre **reglas verificables, bordes, errores y qué NO debe pasar** (en `Blindado` añade casos adversariales de seguridad/permisos `[ADV]`). Espera respuesta y crea `tasks/<slug>.md` ([task-template.md](./assets/task-template.md)).
 
-### Paso 3 — Tests (Explicación Clara + 1 Multi-Select)
+### Turno 3 — Aprobar `Plan` (1 solo turno)
+- Muestra resumen breve de `Intent + Spec` cerrados y el **`Plan` completo (≤ 5 pasos)** en el chat. Aprueba en widget (`(Recomendada) Aprobar Plan` / `Ajustar` / `Cancelar`).
+
+### Turno 4 — `Tests` (Explicación Clara + 1 Multi-Select)
 1. **En el chat**: lista cada test (`T1..TN`, marcando `[ADV]` en `Blindado`) explicando con rigor técnico y lenguaje claro **qué prueba, cómo funciona y qué fallo evita**.
-2. **En el widget**: lanza **1 sola pregunta multi-select** (`T1: ...`, ≤ 6–8 palabras) para elegir cuáles implementar (el usuario puede pedir explicar/ajustar/agregar).
-3. Registra los elegidos en `G4` de `tasks/<slug>.md`.
+2. **En el widget**: lanza **1 pregunta multi-select** (`T1: ...`, ≤ 6–8 palabras) para elegir cuáles implementar (o pedir ajustar/explicar más). Registra los elegidos en `G4` de `tasks/<slug>.md`.
 
-### Paso 4 — Implementación (Caché Caliente) y Cierre
+### Ejecución (Caché Caliente) y Cierre
 - **`Guiado`**: delega a `trabajador` (`Rápido`, prefijo estable: `Rol/reglas → tasks/<slug>.md → archivos`) para implementar código + tests hasta verde. Reutiliza el `trabajador` activo ante ajustes del mismo bloque (caché caliente).
 - **`Blindado`**: escribe tests aprobados, comitea ancla (`test: <slug>`) vía `git-identidad.mjs --commit` confirmando **ROJO**, activa `ai-dev-lock.mjs on --anchor <hash>`, delega a `trabajador` y libera `ai-dev-lock.mjs off` al verde.
 - **Cierre único**: actualiza `tasks/<slug>.md` (`G4` en `VERDE`), `MEMORY.md` y `AGENTS.md` (Regla 2ª vez), comitea vía `git-identidad.mjs --commit` y corre 1 vez:
   - `Guiado`: `node <ruta_scripts>/verificar-cierre.mjs --no-tests --feature tasks/<slug>.md --test-cmd "<cmd>"`
   - `Blindado`: `node <ruta_scripts>/verificar-cierre.mjs --anchor <hash> --feature tasks/<slug>.md --test-cmd "<cmd>" --verify-red`
-- Entrega reporte compacto + Micro-Tutor (solo si hubo concepto nuevo) + widget (`Cerrar local` en `Guiado` o `Revisar (/revisar)` en `Blindado` / `Cerrar y push`).
+- Reporte compacto + Micro-Tutor (solo si hubo concepto nuevo) + widget (`Cerrar local` en `Guiado` o `Revisar (/revisar)` en `Blindado` / `Cerrar y push`).

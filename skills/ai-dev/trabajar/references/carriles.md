@@ -7,8 +7,8 @@ El carril depende del **riesgo real de lo que toca el cambio**, no del tamaño d
 | Carril | Cuándo aplica | Artefacto y pausas | Ejecución y cierre |
 | :--- | :--- | :--- | :--- |
 | **`Directo`** | Cambio menor: cosmético, copy, CSS, refactor chico o bugfix obvio (≤ 2–3 archivos, sin auth/pagos/PII/BD). | **Sin `tasks/`**, sin TDD ceremonial. Pregunta solo si hay duda real. | Sesión principal edita directo → tests existentes + build → commit `git-identidad.mjs` → 1 línea en `MEMORY.md` solo si aporta valor. |
-| **`Guiado`** | Feature real, nueva lógica, flujo UX o cambio multi-módulo (`Medio`). | **1 archivo** `tasks/<slug>.md` (`Intent+Spec+Plan+G4`). 1) Clarificación → 2) Plan → 3) Tests explicados + **1 multi-select**. | `trabajador` (`Rápido`, caché caliente) implementa código + tests → `verificar-cierre.mjs --feature tasks/<slug>.md --test-cmd "<cmd>"` → Micro-Tutor breve. |
-| **`Blindado`** | Auth, permisos, pagos, PII, migraciones BD o pivote caro (`Alto`). | `tasks/<slug>.md` + bordes adversariales. Spec → Plan → tests en multi-select. | Commit ancla `test:` (ROJO) + `ai-dev-lock.mjs on` → `trabajador` → `lock off` → `verificar-cierre.mjs --anchor <hash> --verify-red` → `/revisar` (`Frontera`). |
+| **`Guiado`** | Feature real, nueva lógica, flujo UX o cambio multi-módulo (`Medio`). | **1 archivo** `tasks/<slug>.md` (`Intent+Spec+Plan+G4`). 1) `Intent` (2–3 preg.) → 2) `Spec` (2–3 preg.) → 3) `Plan` (1 turno) → 4) Tests explicados + **1 multi-select**. | `trabajador` (`Rápido`, caché caliente) implementa código + tests → `verificar-cierre.mjs --feature tasks/<slug>.md --test-cmd "<cmd>"` → Micro-Tutor breve. |
+| **`Blindado`** | Auth, permisos, pagos, PII, migraciones BD o pivote caro (`Alto`). | `tasks/<slug>.md` + `[ADV]`. 1) `Intent` (2–3 preg.) → 2) `Spec` + seguridad (2–3 preg.) → 3) `Plan` → 4) Tests + **1 multi-select**. | Commit ancla `test:` (ROJO) + `ai-dev-lock.mjs on` → `trabajador` → `lock off` → `verificar-cierre.mjs --anchor <hash> --verify-red` → `/revisar` (`Frontera`). |
 
 ## 2. Equipo Mínimo (Sesión Principal + 2 Subagentes)
 
