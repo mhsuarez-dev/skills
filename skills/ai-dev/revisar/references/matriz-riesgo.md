@@ -1,13 +1,10 @@
-# Matriz de Riesgo — `/revisar`
+# Matriz de Riesgo y Carriles — `/trabajar` y `/revisar`
 
-El nivel de riesgo lo define **qué toca el cambio** (impacto potencial), nunca la cantidad de líneas. En todo cierre de `/trabajar` es obligatorio justificar el riesgo y sugerir `/revisar`; ejecutarla lo decide el usuario.
+El riesgo depende de **qué toca el cambio**, no del tamaño del diff. Ante duda, sube de nivel; el `revisor` puede **subir** el riesgo, nunca bajarlo.
 
-| Nivel | Qué tipo de cambios incluye | Testing en `/trabajar` y profundidad en `/revisar` |
-| :--- | :--- | :--- |
-| **Bajo** | Cosmético puro: colores, textos, forma, copy, estilos estáticos o refactor interno ya cubierto por tests. | Sin `tester` obligatorio (edita `coordinador`, build + visual). En `/revisar` (opcional): pasada ligera + `verificar-cierre.mjs --no-tests` + suite completa. |
-| **Medio** | **Cualquier cambio de feature, flujo o UX**, lógica nueva, APIs/integraciones, manejo de archivos o estado. | **≥ 4 preguntas previas (`intent.md`) + auditoría de `spec.md` (`Lector Ingenuo`/`Saboteador`) + 3 pausas ligeras (Spec → Plan → 4–6 tests clave por método en widget) + `tester` (ancla) + `trabajador` con tests del área + regresión local + `--verify-red` en Etapa 4**. En `/revisar` *(Recomendada)*: 3 pasadas (`REVIEW.md`) + `verificar-cierre.mjs` + suite completa. |
-| **Alto** | Auth, autorización, pagos, datos personales/sensibles, migraciones de BD o pivote de decisiones caras de la PRD. | **≥ 4 preguntas previas (`intent.md`) + auditoría fresca de `spec.md` + 3 pausas ligeras (Spec → Plan → 5–8 tests clave por método con 4 personas `ADV`) + *property-based*/mutación acotada + `tester` (ancla y VERDE) + regresión del área + `--verify-red` en Etapa 4**. En `/revisar` *(Fuertemente recomendada)*: auditoría exhaustiva de seguridad con modelo cruzado + `verificar-cierre.mjs` + suite completa. |
-
-## Reglas
-1. **Ante duda, sube de nivel** (15 líneas en auth o pagos siempre es `Alto`).
-2. **Confirmación asimétrica**: el `revisor` puede **subir** el nivel declarado, **nunca bajarlo**.
+| Nivel | Qué incluye | Flujo en `/trabajar` | Modelo y profundidad en `/revisar` |
+| :--- | :--- | :--- | :--- |
+| **Bajo (`Directo`)** | Cosmético puro (color, copy, CSS estático) o refactor menor ya cubierto. | Sin `tasks/` ni `tester`; edita `coordinador` (`Flash`), build + visual + `verificar-cierre.mjs --no-tests`. | Opcional (`flash`): `revisar-bundle.mjs` + suite completa. |
+| **Rápido (`Medio-Bajo`)** | Feature acotada o bugfix claro en **≤ 3 archivos**, sin auth, pagos, PII ni cambios de BD. | **1 sola pausa consolidada** (preguntas clave si hay huecos + `init-feature.mjs` mini-spec/plan + 2–3 tests en 1 modal) → `tester` ancla ROJO → `trabajador` (`flash`) + lock → `verificar-cierre.mjs --verify-red`. | Opcional/ligero (`flash`): `revisar-bundle.mjs` + 3 pasadas. |
+| **Medio** | Feature multi-módulo, flujo UX nuevo, APIs o estado compartido. | Preguntas previas → **3 pausas compactas** (`Spec` → `Plan` → **1 modal** con 4–6 tests) → `tester` + lock + `trabajador` (`flash`) → `verificar-cierre.mjs --verify-red`. | Recomendada (**`flash`**): `revisar-bundle.mjs` + 3 pasadas `REVIEW.md`. |
+| **Alto** | Auth, permisos, pagos, PII/datos sensibles, migraciones BD o pivote caro. | Preguntas + auditoría fresca `spec.md` (`pro`) → **3 pausas** (5–8 tests `ADV`) → `tester` certifica ROJO/VERDE + `verificar-cierre.mjs --verify-red`. | Fuertemente recomendada (**`pro` / cruzado**): auditoría exhaustiva + suite completa. |

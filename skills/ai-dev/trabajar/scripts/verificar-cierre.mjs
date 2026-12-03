@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { findRepoRoot, isTestFile, isTestProtectedPath } from "./test-patterns.mjs";
 
@@ -26,6 +27,8 @@ const allowedPattern = getOpt("--allowed");
 const featureFile = getOpt("--feature");
 const noTests = hasFlag("--no-tests");
 const verifyRed = hasFlag("--verify-red");
+const noCache = hasFlag("--no-cache");
+const verboseOut = hasFlag("--verbose");
 
 const repoRoot = findRepoRoot(process.cwd());
 const results = [];
@@ -188,38 +191,84 @@ if (dirty.length === 0) {
   addGate("Git status", "ATENCION", `${dirty.length} cambio(s) sin comitear`);
 }
 
-// Optional --verify-red: deterministic check that tests actually FAIL at <anchor>
+// Optional --verify-red: deterministic check that tests actually FAIL at <anchor> (with .git cache)
 if (verifyRed && anchor && !noTests && testCmd) {
-  const wtDir = fs.mkdtempSync(path.join(os.tmpdir(), "ai-dev-red-"));
-  try {
-    const addWt = git(["worktree", "add", "--detach", wtDir, anchor]);
-    if (addWt.status !== 0) {
-      addGate("ROJO en ancla", "NO PASA", `No se pudo crear worktree en ${anchor}`);
-    } else {
-      // Link common dependency dirs so the test runner executes cleanly without reinstalling
-      for (const depDir of ["node_modules", ".venv", "venv"]) {
-        const srcDep = path.join(repoRoot, depDir);
-        const dstDep = path.join(wtDir, depDir);
-        if (fs.existsSync(srcDep) && !fs.existsSync(dstDep)) {
-          try {
-            fs.symlinkSync(srcDep, dstDep, process.platform === "win32" ? "junction" : "dir");
-          } catch {
-            // ignore if environment disallows symlink
+  const gitDirRaw = git(["rev-parse", "--git-dir"]).stdout?.trim();
+  const gitDir = gitDirRaw ? (path.isAbsolute(gitDirRaw) ? gitDirRaw : path.join(repoRoot, gitDirRaw)) : "";
+  const cachePath = gitDir ? path.join(gitDir, "ai-dev-red-cache.json") : "";
+  const anchorSha = git(["rev-parse", anchor]).stdout?.trim() || anchor;
+  const treeSig = git(["ls-tree", "-r", anchorSha]).stdout || "";
+  const cacheKey = crypto
+    .createHash("sha256")
+    .update(`${anchorSha}\n${testCmd}\n${treeSig}`)
+    .digest("hex")
+    .slice(0, 16);
+
+  let cacheData = {};
+  if (cachePath && fs.existsSync(cachePath)) {
+    try {
+      cacheData = JSON.parse(fs.readFileSync(cachePath, "utf8")) || {};
+    } catch {
+      cacheData = {};
+    }
+  }
+
+  if (!noCache && cacheData[cacheKey]?.passed) {
+    addGate("ROJO en ancla", "PASA", `Tests fallaron en ${anchor} (exit=${cacheData[cacheKey].exit}, caché)`);
+  } else {
+    const wtDir = fs.mkdtempSync(path.join(os.tmpdir(), "ai-dev-red-"));
+    try {
+      const addWt = git(["worktree", "add", "--detach", wtDir, anchor]);
+      if (addWt.status !== 0) {
+        addGate("ROJO en ancla", "NO PASA", `No se pudo crear worktree en ${anchor}`);
+      } else {
+        for (const depDir of ["node_modules", ".venv", "venv"]) {
+          const srcDep = path.join(repoRoot, depDir);
+          const dstDep = path.join(wtDir, depDir);
+          if (fs.existsSync(srcDep) && !fs.existsSync(dstDep)) {
+            try {
+              fs.symlinkSync(srcDep, dstDep, process.platform === "win32" ? "junction" : "dir");
+            } catch {
+              // ignore if environment disallows symlink
+            }
           }
         }
+        const redRes = runShell(testCmd, wtDir);
+        if (redRes.status !== 0 && redRes.status !== 127) {
+          addGate("ROJO en ancla", "PASA", `Tests fallaron en ${anchor} (exit=${redRes.status})`);
+          if (cachePath) {
+            try {
+              cacheData[cacheKey] = { passed: true, exit: redRes.status, anchor: anchorSha };
+              fs.writeFileSync(cachePath, JSON.stringify(cacheData, null, 2) + "\n", "utf8");
+            } catch {
+              // ignore cache write failure
+            }
+          }
+        } else if (redRes.status === 127) {
+          addGate("ROJO en ancla", "NO PASA", `Comando no encontrado en worktree (exit=127)`);
+        } else {
+          addGate("ROJO en ancla", "NO PASA", `TEST MENTIROSO: '${testCmd}' dio VERDE en ${anchor} sin implementación`);
+        }
       }
-      const redRes = runShell(testCmd, wtDir);
-      if (redRes.status !== 0 && redRes.status !== 127) {
-        addGate("ROJO en ancla", "PASA", `Tests fallaron en ${anchor} (exit=${redRes.status})`);
-      } else if (redRes.status === 127) {
-        addGate("ROJO en ancla", "NO PASA", `Comando no encontrado en worktree (exit=127)`);
-      } else {
-        addGate("ROJO en ancla", "NO PASA", `TEST MENTIROSO: '${testCmd}' dio VERDE en ${anchor} sin implementación`);
-      }
+    } finally {
+      git(["worktree", "remove", "--force", wtDir]);
+      fs.rmSync(wtDir, { recursive: true, force: true });
     }
-  } finally {
-    git(["worktree", "remove", "--force", wtDir]);
-    fs.rmSync(wtDir, { recursive: true, force: true });
+  }
+}
+
+function writeBounded(stream, text, maxLines = 40) {
+  if (!text) return;
+  if (verboseOut) {
+    stream.write(text);
+    return;
+  }
+  const all = text.split(/\r?\n/);
+  if (all.length <= maxLines) {
+    stream.write(text);
+  } else {
+    stream.write(`[... ${all.length - maxLines} líneas omitidas; usa --verbose para salida completa ...]\n`);
+    stream.write(all.slice(-maxLines).join("\n") + "\n");
   }
 }
 
@@ -230,8 +279,8 @@ if (testCmd) {
     addGate("Verificación", "PASA", `Comando '${testCmd}' exit=0`);
   } else {
     addGate("Verificación", "NO PASA", `Comando '${testCmd}' exit=${res.status}`);
-    if (res.stdout) process.stdout.write(res.stdout);
-    if (res.stderr) process.stderr.write(res.stderr);
+    writeBounded(process.stdout, res.stdout);
+    writeBounded(process.stderr, res.stderr);
   }
 }
 

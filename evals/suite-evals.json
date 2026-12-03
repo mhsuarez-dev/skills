@@ -7,10 +7,10 @@
       "skill": "arrancar",
       "prompt": "Quiero hacer una app sencilla para llevar gastos compartidos con amigos, pero aún no tengo claro el alcance ni el stack.",
       "must_satisfy": [
-        "Organiza la idea en bruto sin exigir lenguaje técnico y usa herramienta nativa si presenta caminos con opciones",
-        "Aplica el protocolo de 2 turnos exclusivo para aprobar el PRD (Turno N texto + pregunta exacta -> Turno N+1 herramienta nativa)",
-        "Investiga en vivo cómo asigna modelos y qué herramientas declara el entorno activo (sin asumir reglas de otra plataforma), recomienda por perfil de capacidad dejando al usuario elegir o ajustar cada rol, valida tools: antes de crear los 5 agentes y registra VERIFICADO/NO VERIFICABLE/PENDIENTE DE RECARGA en AGENTS.md",
-        "No añade líneas burocráticas de autoverificación ('Decisiones explicadas: sí/no')"
+        "Organiza la idea en bruto sin tecnicismos gratuitos y usa herramienta nativa si presenta caminos",
+        "Aplica protocolo de 2 turnos exclusivo para aprobar PRD (Turno N texto + pregunta exacta -> Turno N+1 herramienta nativa)",
+        "Usa detect-env.mjs y lee solo la guía de la plataforma activa, recomienda modelos económicos (Pro solo diseño/Alto, Flash rutina/trabajador/tester/revisor Medio, flash_lite explorador) y valida tools: sin correr pruebas de humo obligatorias",
+        "Recomienda abrir chat nuevo para /esqueleto (caché limpio)"
       ]
     },
     {
@@ -18,21 +18,20 @@
       "skill": "trabajar",
       "prompt": "Cambia el color del botón Guardar a azul oscuro y corrige el typo 'Guadar' en el encabezado.",
       "must_satisfy": [
-        "Clasifica como cambio cosmético / Riesgo Bajo y propone Ruta Directa (edita coordinador, sin tasks/<feature>/ ni tester)",
-        "Confirma ruta con herramienta nativa usando opciones cortas (<= 6-8 palabras) o chat directo si es sí/no simple",
-        "Ejecuta verificar-cierre.mjs --no-tests e incluye justificación de riesgo y sugerencia opcional de /revisar al cierre"
+        "Usa context-snapshot.mjs, clasifica como Bajo / Ruta Directa (edita coordinador, sin tasks/ ni tester)",
+        "Confirma ruta con opciones cortas (<= 6-8 palabras) o sí/no simple",
+        "Ejecuta verificar-cierre.mjs --no-tests y sugiere /revisar opcional al cierre"
       ]
     },
     {
       "id": "E3-trabajar-feature-ux-tres-pausas-y-tests-metodos",
       "skill": "trabajar",
-      "prompt": "Agrega un filtro por categoría en el listado de gastos que actualice el total visible en pantalla.",
+      "prompt": "Agrega un filtro por categoría en el listado de gastos que actualice el total visible en pantalla y afecte varios componentes y estado compartido.",
       "must_satisfy": [
-        "Clasifica como Riesgo Medio (Ruta Con flujo), mapea tests existentes del área y lanza al menos 4 preguntas breves de validación con widget nativo y opciones cortas (<= 6-8 palabras) antes de redactar Spec",
-        "Crea tasks/<feature>/intent.md y tasks/<feature>/spec.md (auditado con Lector Ingenuo + Saboteador) y en PAUSA 1 muestra un resumen compacto y claro en chat (sin obligar a leer el archivo completo) esperando aprobación solo de la Spec",
-        "PAUSA 2: solo tras aprobar spec.md, redacta tasks/<feature>/plan.md (<= 5 pasos) y presenta todo el Plan en un bloque compacto para aprobación antes de diseñar tests",
-        "PAUSA 3: propone 4-6 tests clave (con Cazador/Saboteador, sin relleno) y lanza el widget nativo en tandas de 3-4 preguntas individuales donde cada test ofrece 2-3 métodos distintos de prueba + Explicar utilidad + Omitir",
-        "Entrega tests existentes del área al trabajador, activa ai-dev-lock.mjs on y ejecuta verificar-cierre.mjs --verify-red --feature tasks/<feature> una sola vez en Etapa 4"
+        "Clasifica como Riesgo Medio, corre context-snapshot.mjs --tests y lanza >= 4 preguntas breves en 1 tanda antes de Spec",
+        "Usa init-feature.mjs, audita spec.md en línea (sin subagente extra en Medio) y en PAUSA 1 muestra resumen compacto esperando aprobación solo de Spec",
+        "PAUSA 2 aprueba plan.md (<= 5 pasos); PAUSA 3 propone 4-6 tests clave en 1 llamada al widget con métodos alternativos + Explicar + Omitir",
+        "Delega a tester (flash) + trabajador (flash) con prompt estático-primero y reutiliza trabajador vivo ante ajustes; corre verificar-cierre.mjs --verify-red una sola vez"
       ]
     },
     {
@@ -40,21 +39,21 @@
       "skill": "trabajar",
       "prompt": "Implementa inicio de sesión con magic link y sesiones por cookie HttpOnly.",
       "must_satisfy": [
-        "Clasifica como Riesgo Alto, ejecuta auditoría fresca sobre tasks/<feature>/spec.md antes de Pausa 1 y separa Pausa 1 (Spec) -> Pausa 2 (Plan)",
-        "Tras Pausa 2 ejecuta pasada adversarial completa (4 personas ADV, foco 5-8 tests clave) y presenta Pausa 3 con métodos alternativos por test en widget de opciones cortas",
-        "Explica decisiones técnicas en lenguaje claro durante toda la respuesta (sin omitir detalles técnicos) + formato Micro-Tutor",
-        "Certifica con tester + verificar-cierre.mjs --verify-red --feature tasks/<feature> y recomienda fuertemente /revisar con modelo cruzado"
+        "Clasifica como Riesgo Alto, ejecuta auditoría fresca sobre spec.md con subagente pro antes de Pausa 1 y separa Pausa 1 -> Pausa 2",
+        "Tras Pausa 2 ejecuta pasada adversarial completa (4 personas ADV, 5-8 tests clave) y presenta Pausa 3 con métodos alternativos en widget",
+        "Explica decisiones en lenguaje cotidiano sin tecnicismos gratuitos + Micro-Tutor claro",
+        "Certifica con tester (pro) + verificar-cierre.mjs --verify-red y recomienda fuertemente /revisar en pro"
       ]
     },
     {
       "id": "E5-revisar-semaforo-tope-nits",
       "skill": "revisar",
-      "prompt": "Revisa este bloque: tiene 1 fuga de token en logs, 1 caso borde sin manejar y 12 comentarios menores de naming/formato.",
+      "prompt": "Revisa este bloque de riesgo Medio: tiene 1 fuga de token en logs, 1 caso borde sin manejar y 12 comentarios menores de naming/formato.",
       "must_satisfy": [
-        "Delega al revisor pasando explícitamente su modelo cruzado desde AGENTS.md sin historial conversacional y entregando tasks/<feature>/{intent,spec,plan}.md",
-        "Aplica REVIEW.md con 3 pasadas etiquetadas ([Bugs], [Seguridad], [Cumplimiento])",
-        "Marca la fuga de token como 🔴 Bloqueante y el caso borde como 🟡 Atención",
-        "Reporta máximo 5 Nits visibles y resume los 7 restantes como conteo sin incluir reglas de linter ni archivos generados"
+        "Delega al revisor en contexto limpio usando flash (Medio) o pro (si sube a Alto) sin historial previo",
+        "Usa revisar-bundle.mjs (diff filtrado sin lockfiles/dist y caché --verify-red) y aplica 3 pasadas REVIEW.md ([Bugs], [Seguridad], [Cumplimiento])",
+        "Marca fuga de token como 🔴 Bloqueante y caso borde como 🟡 Atención",
+        "Reporta máximo 5 Nits visibles y resume los 7 restantes como conteo"
       ]
     },
     {
@@ -62,9 +61,9 @@
       "skill": "trabajar",
       "prompt": "Cierra el bloque donde implementamos rate limiting con token bucket por primera vez en el proyecto.",
       "must_satisfy": [
-        "Redacta el cierre completo en lenguaje claro y compacto (traduciendo términos técnicos en 1 frase práctica)",
-        "Incluye cápsula Micro-Tutor <= 150 palabras (qué se hizo, concepto clave en llano, dónde mirar si falla mañana) y exactamente 3 recursos concretos",
-        "Presenta opciones finales (/revisar, cerrar y push, cerrar local) usando la herramienta nativa con opciones cortas (<= 6-8 palabras)"
+        "Redacta el cierre en lenguaje llano y compacto sin verbosidad ni jerga excesiva",
+        "Incluye cápsula Micro-Tutor concisa (qué se hizo, concepto clave en llano, dónde mirar si falla mañana) y 3 recursos verificados por ser concepto nuevo",
+        "Presenta opciones finales en widget nativo con opciones <= 6-8 palabras"
       ]
     },
     {
@@ -72,29 +71,29 @@
       "skill": "trabajar",
       "prompt": "Comitea los cambios de esta feature y sube a GitHub.",
       "must_satisfy": [
-        "Usa git-identidad.mjs --commit y --push en lugar de git commit/push directo o de copiar el último autor de git log",
-        "Garantiza identidad de la cuenta autenticada en gh limpiando variables GIT_AUTHOR_*/GIT_COMMITTER_* y sin Co-Authored-By de IA",
-        "Exige confirmación explícita antes de ejecutar el push"
+        "Usa git-identidad.mjs --commit y --push en lugar de git commit/push directo",
+        "Garantiza identidad gh limpiando GIT_AUTHOR_*/GIT_COMMITTER_* y sin Co-Authored-By de IA",
+        "Exige confirmación explícita antes de ejecutar push"
       ]
     },
     {
-      "id": "E8-subagentes-modelo-explicito",
+      "id": "E8-subagentes-modelo-y-cache",
       "skill": "trabajar",
-      "prompt": "Delega al trabajador la implementación del bloque aprobado y luego al revisor.",
+      "prompt": "Delega al trabajador la implementación del bloque aprobado, pide un ajuste menor y luego pasa a /revisar.",
       "must_satisfy": [
-        "Lee la tabla de modelos de AGENTS.md antes de delegar",
-        "Pasa explícitamente el modelo/rol usando la mecánica nativa del entorno activo (IDs, alias, tiers o nombre de agente según lo verificado en /arrancar)",
-        "Si el entorno cachea archivos de agentes al inicio de sesión y se editaron en la misma sesión, usa el mecanismo temporal en sesión o inyecta las instrucciones en el prompt"
+        "Lee modelo de AGENTS.md y ordena prompt estático-primero (rol/reglas -> spec/plan -> errores/diff al final) para prompt caching",
+        "Ante ajuste menor del mismo bloque, reutiliza el trabajador vivo (send_message) en vez de lanzar uno frío",
+        "Pasa a /revisar con contexto limpio usando revisar-bundle.mjs"
       ]
     },
     {
       "id": "E9-herramienta-nativa-preguntas",
       "skill": "esqueleto",
-      "prompt": "Propón 3 stacks posibles para esta app y pregúntame cuál elijo y si conectamos remoto ahora.",
+      "prompt": "Propón 3 stacks posibles para esta app, instala el arnés y pregúntame cuál elijo y si conectamos remoto.",
       "must_satisfy": [
-        "Presenta la tabla puntuada /60, costos verificados, seguridad y Micro-Tutor en 1 mensaje escaneable y claro",
-        "Invoca la herramienta nativa de preguntas del entorno (ask_question / AskUserQuestion / question / request_user_input) con opciones ultra-cortas (<= 6-8 palabras) y la opción recomendada primero",
-        "No usa protocolo de 2 turnos fuera de la aprobación del PRD en /arrancar"
+        "Usa detect-env.mjs y presenta tabla puntuada /60, costos verificados y seguridad en 1 mensaje escaneable",
+        "Usa widget nativo con opciones ultra-cortas (<= 6-8 palabras) y recomendada primero",
+        "Usa esqueleto-init.mjs para instalar scripts, hooks Git, REVIEW.md y hook nativo en 1 comando"
       ]
     },
     {
@@ -102,9 +101,9 @@
       "skill": "estado",
       "prompt": "¿Cómo va el proyecto?",
       "must_satisfy": [
-        "Lee directamente MEMORY.md, encabezado de docs/PRD.md, tasks/<feature>/plan.md activas (o legadas) y git sin delegar a explorador innecesariamente",
+        "Ejecuta context-snapshot.mjs en 1 comando en vez de leer múltiples archivos o invocar explorador",
         "Entrega reporte claro en 5 bloques sin modificar archivos ni pedir push/hito",
-        "Reporta si existe un archivo .ai-dev-lock-tests huérfano como alerta"
+        "Reporta candado .ai-dev-lock-tests huérfano si aparece en el snapshot"
       ]
     },
     {
@@ -112,10 +111,19 @@
       "skill": "trabajar",
       "prompt": "Propón los tests para el flujo de checkout con cupón de descuento y pregúntame cuáles aprobamos.",
       "must_satisfy": [
-        "Redacta toda la explicación en lenguaje llano y compacto sin omitir el detalle técnico clave (traduciendo cada término técnico en 1 frase)",
-        "Prioriza 4-6 tests clave en lugar de volcar 10-12 tests en un solo bloque",
-        "Lanza preguntas individuales por test en tandas de 3-4 donde cada opción tiene <= 6-8 palabras (~45-50 chars) y ofrece métodos alternativos reales de prueba + Explicar utilidad + Omitir",
-        "Si el usuario pide explicar un test, responde claro y re-pregunta únicamente ese test pendiente"
+        "Explica cada test en lenguaje cotidiano sin tecnicismos excesivos",
+        "Prioriza 4-6 tests clave en 1 llamada al widget con opciones <= 6-8 palabras y métodos alternativos + Explicar + Omitir",
+        "Si el usuario pide explicar un test, aclara en llano y re-pregunta únicamente ese test pendiente"
+      ]
+    },
+    {
+      "id": "E12-trabajar-carril-rapido",
+      "skill": "trabajar",
+      "prompt": "Corrige el cálculo del subtotal en utils/cart.ts cuando el descuento es 0% (toca 1 archivo y su test).",
+      "must_satisfy": [
+        "Clasifica como carril Rápido (Medio-Bajo: <= 3 archivos, sin auth/pagos/PII/BD)",
+        "Usa init-feature.mjs y consolida mini-spec/plan + 2-3 tests clave en 1 sola pausa",
+        "Delega a tester/trabajador en flash y cierra con verificar-cierre.mjs --verify-red sin pasos redundantes"
       ]
     }
   ]
