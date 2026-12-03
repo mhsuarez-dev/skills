@@ -1,0 +1,28 @@
+# Carriles Adaptativos y Equipo — Suite `ai-dev`
+
+El carril depende del **riesgo real de lo que toca el cambio**, no del tamaño del diff. Ante duda, sube de carril; el `revisor` puede subir riesgo, nunca bajarlo.
+
+## 1. Los 3 Carriles de `/trabajar`
+
+| Carril | Cuándo aplica | Artefacto y pausas | Ejecución y cierre |
+| :--- | :--- | :--- | :--- |
+| **`Directo`** | Cambio menor: cosmético, copy, CSS, refactor chico o bugfix obvio (≤ 2–3 archivos, sin auth/pagos/PII/BD). | **Sin `tasks/`**, sin TDD ceremonial. Pregunta solo si hay duda real. | Sesión principal edita directo → tests existentes + build → commit `git-identidad.mjs` → 1 línea en `MEMORY.md` solo si aporta valor. |
+| **`Guiado`** | Feature real, nueva lógica, flujo UX o cambio multi-módulo (`Medio`). | **1 archivo** `tasks/<slug>.md` (`Intent+Spec+Plan+G4`). 1) Clarificación → 2) Plan → 3) Tests explicados + **1 multi-select**. | `trabajador` (`Rápido`, caché caliente) implementa código + tests → `verificar-cierre.mjs --feature tasks/<slug>.md --test-cmd "<cmd>"` → Micro-Tutor breve. |
+| **`Blindado`** | Auth, permisos, pagos, PII, migraciones BD o pivote caro (`Alto`). | `tasks/<slug>.md` + bordes adversariales. Spec → Plan → tests en multi-select. | Commit ancla `test:` (ROJO) + `ai-dev-lock.mjs on` → `trabajador` → `lock off` → `verificar-cierre.mjs --anchor <hash> --verify-red` → `/revisar` (`Frontera`). |
+
+## 2. Equipo Mínimo (Sesión Principal + 2 Subagentes)
+
+| Rol | Perfil económico | Cuándo actúa | Límites duros |
+| :--- | :--- | :--- | :--- |
+| **`coordinador`** | `Frontera` en diseño/`Blindado`; `Rápido` en `Directo`/`/marca`/rutina. | Siempre | Diseña, pregunta, educa (Micro-Tutor) y ejecuta `Directo`. Nunca `push` sin permiso. |
+| **`trabajador`** | `Rápido / Equilibrado` | `Guiado` y `Blindado` + bucle build/lint/tests. | No toca `docs/` ni `push`; bajo candado `Blindado` el hook bloquea editar tests. |
+| **`revisor`** | `Rápido` en `Directo`/`Guiado`; `Frontera` en `Blindado`/Puerta `1.0`. | Solo `/revisar` (contexto limpio). | Solo lectura; 3 pasadas (`REVIEW.md`). |
+
+*(Barridos amplios de solo lectura: usa el agente nativo de exploración del entorno).*
+
+## 3. Rutas Nativas de Subagentes y Scripts
+
+- **Antigravity**: `.agents/agents/` · `.agents/scripts/` · `.agents/hooks.json`.
+- **Claude Code**: `.claude/agents/` · `.claude/scripts/` · `.claude/settings.json`.
+- **OpenCode / Codex / Genérico**: `.opencode/agents/` o `.codex/agents/` · `scripts/` · `.git/hooks/`.
+- Crea `trabajador` y `revisor` solo con `tools:` verificadas en la sesión, abriendo con `Tu rol activo es \`<rol>\`.` (≤ 6 líneas).

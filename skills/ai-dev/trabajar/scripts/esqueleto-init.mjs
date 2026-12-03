@@ -14,7 +14,7 @@ import { findRepoRoot } from "./test-patterns.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const aiDevRoot = path.resolve(__dirname, "..", "..");
-const harnessAssets = path.join(aiDevRoot, "esqueleto", "assets", "harness");
+const harnessAssets = path.join(aiDevRoot, "arrancar", "assets", "harness");
 const reviewTemplate = path.join(aiDevRoot, "revisar", "assets", "review-template.md");
 
 const args = process.argv.slice(2);

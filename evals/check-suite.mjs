@@ -63,7 +63,7 @@ function countLines(filePath) {
 console.log(cyan("=== 1. Presupuesto de tamaño (Capa 2 SKILL.md + plantillas + SSOT) ==="));
 const aiDevSkills = findFiles(aiDevRoot, (n) => n === "SKILL.md");
 const allSkills = findFiles(skillsRoot, (n) => n === "SKILL.md");
-assertCheck("Suite ai-dev dinámica", aiDevSkills.length === 6, `${aiDevSkills.length} skills en skills/ai-dev`);
+assertCheck("Suite ai-dev dinámica", aiDevSkills.length === 4, `${aiDevSkills.length} skills en skills/ai-dev`);
 assertCheck(
   "Catálogo dinámico del monorepo",
   allSkills.length >= aiDevSkills.length,
@@ -89,22 +89,16 @@ assertCheck("Capa 2 youtube-analyzer/SKILL.md <= 2200 bytes", ytBytes <= 2200, `
 const reglasBytes = fs.statSync(path.join(aiDevRoot, "trabajar", "references", "reglas.md")).size;
 assertCheck("SSOT ligero reglas.md <= 2600 bytes", reglasBytes <= 2600, `${reglasBytes} bytes`);
 
-const agentTplBytes = fs.statSync(path.join(aiDevRoot, "trabajar", "references", "agent-template.md")).size;
-assertCheck("agent-template.md <= 3000 bytes (modularizado)", agentTplBytes <= 3000, `${agentTplBytes} bytes`);
+const carrilesBytes = fs.statSync(path.join(aiDevRoot, "trabajar", "references", "carriles.md")).size;
+assertCheck("carriles.md <= 3200 bytes (consolidado)", carrilesBytes <= 3200, `${carrilesBytes} bytes`);
 
 const agentsTplPath = path.join(aiDevRoot, "arrancar", "assets", "agents-template.md");
 const agentsTplLines = countLines(agentsTplPath);
 const agentsTplBytes = fs.statSync(agentsTplPath).size;
 assertCheck("agents-template.md <= 26 líneas y <= 1600 bytes", agentsTplLines <= 26 && agentsTplBytes <= 1600, `${agentsTplLines} líneas, ${agentsTplBytes} bytes`);
 
-const intentTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "intent-template.md"));
-assertCheck("intent-template.md <= 20 líneas", intentTplLines <= 20, `${intentTplLines} líneas`);
-
-const specTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "spec-template.md"));
-assertCheck("spec-template.md <= 30 líneas", specTplLines <= 30, `${specTplLines} líneas`);
-
-const planTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "plan-template.md"));
-assertCheck("plan-template.md <= 35 líneas", planTplLines <= 35, `${planTplLines} líneas`);
+const taskTplLines = countLines(path.join(aiDevRoot, "trabajar", "assets", "task-template.md"));
+assertCheck("task-template.md <= 30 líneas (Intent+Spec+Plan+G4)", taskTplLines <= 30, `${taskTplLines} líneas`);
 
 const reviewTplLines = countLines(path.join(aiDevRoot, "revisar", "assets", "review-template.md"));
 assertCheck("review-template.md <= 25 líneas", reviewTplLines <= 25, `${reviewTplLines} líneas`);
@@ -178,8 +172,8 @@ assertCheck(
 
 const approxTokens = Math.round(aiDevDescChars / 4);
 assertCheck(
-  "Presupuesto estricto Capa 1 ai-dev <= 1300 chars",
-  aiDevDescChars <= 1300,
+  "Presupuesto estricto Capa 1 ai-dev <= 1000 chars",
+  aiDevDescChars <= 1000,
   `${aiDevDescChars} chars (~${approxTokens} tokens fijos)`
 );
 
@@ -256,7 +250,7 @@ try {
 
   // Validate native hook configs (matchers + script paths)
   const agHookCfg = JSON.parse(
-    fs.readFileSync(path.join(aiDevRoot, "esqueleto", "assets", "harness", "hooks.antigravity.json"), "utf8")
+    fs.readFileSync(path.join(aiDevRoot, "arrancar", "assets", "harness", "hooks.antigravity.json"), "utf8")
   );
   const agPre = agHookCfg["ai-dev-guard"]?.PreToolUse?.[0];
   const agMatcher = new RegExp(`^(${agPre?.matcher ?? ""})$`, "i");
@@ -271,7 +265,7 @@ try {
   );
 
   const clHookCfg = JSON.parse(
-    fs.readFileSync(path.join(aiDevRoot, "esqueleto", "assets", "harness", "settings.claude.json"), "utf8")
+    fs.readFileSync(path.join(aiDevRoot, "arrancar", "assets", "harness", "settings.claude.json"), "utf8")
   );
   const clPre = clHookCfg.hooks?.PreToolUse?.[0];
   const clMatcher = new RegExp(`^(${clPre?.matcher ?? ""})$`);
@@ -445,7 +439,7 @@ try {
   );
   execFileSync("git", ["checkout", "--", "src/sum.test.mjs"], { cwd: gitRepo });
 
-  // Test --verify-red cache hit & revisar-bundle.mjs before altering plan.md
+  // Test --verify-red cache hit before altering plan.md
   const vCache = spawnSync(
     process.execPath,
     [verifScript, "--anchor", anchor, "--feature", "tasks/sum", "--verify-red", "--test-cmd", "node src/sum.test.mjs"],
@@ -455,18 +449,6 @@ try {
     "verificar-cierre: --verify-red reutiliza caché en .git",
     vCache.status === 0 && /caché\)/.test(vCache.stdout),
     `exit=${vCache.status}`
-  );
-
-  const bundleScript = path.join(scriptsRoot, "revisar-bundle.mjs");
-  const vBundle = spawnSync(
-    process.execPath,
-    [bundleScript, "--anchor", anchor, "--feature", "tasks/sum", "--test-cmd", "node src/sum.test.mjs", "--verify-red"],
-    { cwd: gitRepo, encoding: "utf8" }
-  );
-  assertCheck(
-    "revisar-bundle.mjs: ejecuta cierre + diff acotado + pre-escaneo",
-    vBundle.status === 0 && /DIFF STAT/.test(vBundle.stdout) && /PRE-ESCANEO ESTÁTICO/.test(vBundle.stdout),
-    `exit=${vBundle.status}`
   );
 
   // Incomplete G4 in tasks/sum/plan.md MUST fail!
@@ -517,29 +499,6 @@ try {
     "context-snapshot.mjs: snapshot y mapa de tests en 1 comando",
     snapRes.status === 0 && /SNAPSHOT:/.test(snapRes.stdout) && /sum\.test\.mjs/.test(snapRes.stdout),
     `exit=${snapRes.status}`
-  );
-
-  const envRes = spawnSync(process.execPath, [path.join(scriptsRoot, "detect-env.mjs")], { cwd: gitRepo, encoding: "utf8" });
-  assertCheck(
-    "detect-env.mjs: detecta OS, Node, Git y stack",
-    envRes.status === 0 && /Node:/.test(envRes.stdout) && /Repo \.git: sí/.test(envRes.stdout),
-    `exit=${envRes.status}`
-  );
-
-  const initFeatRes = spawnSync(process.execPath, [path.join(scriptsRoot, "init-feature.mjs"), "demo-fast", "--risk", "rapido"], { cwd: gitRepo, encoding: "utf8" });
-  assertCheck(
-    "init-feature.mjs: crea tasks/demo-fast/{intent,spec,plan}.md",
-    initFeatRes.status === 0 && fs.existsSync(path.join(gitRepo, "tasks", "demo-fast", "spec.md")),
-    initFeatRes.stdout.trim()
-  );
-
-  const auditClean = spawnSync(process.execPath, [path.join(scriptsRoot, "audit-generators.mjs")], { cwd: gitRepo, encoding: "utf8" });
-  fs.writeFileSync(path.join(gitRepo, "metadata.json"), '{"requestFramePermissions":[]}');
-  const auditHit = spawnSync(process.execPath, [path.join(scriptsRoot, "audit-generators.mjs")], { cwd: gitRepo, encoding: "utf8" });
-  assertCheck(
-    "audit-generators.mjs: limpio y detección 🟢 AI Studio",
-    auditClean.status === 0 && /sin rastros detectados/.test(auditClean.stdout) && /Google AI Studio/.test(auditHit.stdout),
-    "limpio + detección OK"
   );
 
   const esqInitRes = spawnSync(

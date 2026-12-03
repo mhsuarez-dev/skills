@@ -1,18 +1,18 @@
-# skills (`beta v0.1.0`)
+# skills (`beta v0.2.0`)
 
 Monorepo agnóstico de plataforma compatible con **`skills.sh` (`npx skills add`)** y el estándar abierto **Agent Skills (`agentskills.io`)** para Antigravity, Claude Code, OpenCode, Codex y entornos compatibles.
 
 ## Instalación Rápida (`skills.sh`)
 
 ```bash
-# Instalar SOLO la suite completa ai-dev (las 6 skills juntas, sin PWA ni YouTube)
+# Instalar SOLO la suite completa ai-dev (las 4 skills juntas, sin PWA ni YouTube)
 npx skills add mhsuarez-dev/skills/skills/ai-dev
 
 # Instalar una skill individual (ej. PWA Assets Generator o YouTube Analyzer)
 npx skills add mhsuarez-dev/skills@pwa-assets-generator
 npx skills add mhsuarez-dev/skills@youtube-analyzer
 
-# Listar o instalar todo el monorepo (las 8 skills)
+# Listar o instalar todo el monorepo (las 6 skills)
 npx skills add mhsuarez-dev/skills
 ```
 
@@ -20,7 +20,7 @@ npx skills add mhsuarez-dev/skills
 
 | Ruta | Tipo | Descripción | Docs |
 | :--- | :--- | :--- | :--- |
-| [`skills/ai-dev/`](./skills/ai-dev/) | Suite (6 skills · `0.1.0-beta`) | Desarrollo ágil AI-Native (`/arrancar`, `/esqueleto`, `/trabajar`, `/revisar`, `/estado`, `/marca`) con `intent/spec/plan`, 3 pausas ligeras, tests interactivos por método, arnés determinista `.mjs` y lenguaje claro. | [skills/ai-dev/README.md](./skills/ai-dev/README.md) |
+| [`skills/ai-dev/`](./skills/ai-dev/) | Suite (4 skills · `0.2.0-beta`) | Desarrollo ágil AI-Native Lean Core (`/arrancar`, `/trabajar`, `/revisar`, `/marca`): 3 carriles adaptativos (`Directo`/`Guiado`/`Blindado`), `tasks/<slug>.md`, tests en multi-select explicados en llano, arnés determinista `.mjs` y 2 subagentes con caché caliente. | [skills/ai-dev/README.md](./skills/ai-dev/README.md) |
 | [`skills/pwa-assets-generator/`](./skills/pwa-assets-generator/) | Skill individual | Limpieza de fondo blanco en logos y generación completa de iconos PWA, favicons y banner Open Graph (`1200x630`). | [SKILL.md](./skills/pwa-assets-generator/SKILL.md) |
 | [`skills/youtube-analyzer/`](./skills/youtube-analyzer/) | Skill individual | Transcripción literal completa de YouTube (+ texto en pantalla) vía `gemini-api` CLI con la API key personal de cada usuario, lista para analizar con cualquier modelo. | [SKILL.md](./skills/youtube-analyzer/SKILL.md) |
 | [`evals/`](./evals/) | Validación y regresión | Suite unificada en Node.js de evals estáticas, tests adversariales del arnés (`guard-pretool.mjs`, `git-identidad.mjs`, `verificar-cierre.mjs`) y escenarios conductuales. | [check-suite.mjs](./evals/check-suite.mjs) |
@@ -38,8 +38,6 @@ skills/
     ├── ai-dev/
     │   ├── README.md
     │   ├── arrancar/
-    │   ├── esqueleto/
-    │   ├── estado/
     │   ├── marca/
     │   ├── revisar/
     │   └── trabajar/

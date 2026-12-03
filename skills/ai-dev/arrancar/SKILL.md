@@ -1,42 +1,43 @@
 ---
 name: arrancar
 description: >-
-  Inicia proyecto nuevo o adapta uno existente (Modo Inspección): entrevista
-  macro, PRD en 2 turnos, AGENTS.md, MEMORY.md y 5 agentes con modelos por
-  riesgo. Usar ante /arrancar o al iniciar/adaptar un repo.
+  Inicia proyecto nuevo o inspecciona uno existente: PRD en 2 turnos,
+  AGENTS.md, MEMORY.md, 2 subagentes, stack con trade-offs, base funcional y
+  arnés determinista (.mjs + hooks Git). Usar ante /arrancar.
 compatibility: Agnóstica (Antigravity, Claude Code, OpenCode, Codex y entornos Agent Skills).
 metadata:
-  version: "0.1.0-beta"
+  version: "0.2.0-beta"
   suite: ai-dev
 ---
 
-# `/arrancar` — Base Macro y Equipo Persistente
+# `/arrancar` — Base Macro, Stack y Arnés Determinista
 
-Reglas base (preguntas cortas, baja verbosidad, Micro-Tutor, caché, Git): [reglas.md](../trabajar/references/reglas.md). Roles y plataformas: [agent-template.md](../trabajar/references/agent-template.md).
+Reglas base (preguntas cortas, claridad, Micro-Tutor, caché, Git): [reglas.md](../trabajar/references/reglas.md). Carriles y equipo: [carriles.md](../trabajar/references/carriles.md).
 
-Entregables: `docs/PRD.md`, `AGENTS.md` (≤ 25 líneas), `MEMORY.md`, `tasks/.gitkeep` y 5 agentes persistentes.
-
-## Proyecto Nuevo
+## Fase 1 — Definición Macro (o Modo Inspección)
 
 1. **Memoria global**: lee `~/.ai-dev/APRENDIZAJES.md` (si falta, créalo desde [aprendizajes-template.md](./assets/aprendizajes-template.md)) e integra reglas activas en `AGENTS.md`.
-2. **Carpeta e idea**: acuerda ruta/nombre (pregunta abierta). Si la idea es difusa, ordénala en 2–3 caminos (3 líneas c/u) y confirma con widget nativo.
-3. **Entrevista macro en rondas** ([checklist-descubrimiento.md](./references/checklist-descubrimiento.md)): pregunta solo decisiones abiertas (hechos los investiga el agente), salta lo `NO APLICA` y aplica Micro-Tutor breve (2–3 líneas por decisión). Ninguna decisión cara cierra como `PROPUESTO` sin confirmación explícita:
-   - Problema, usuarios, éxito/fracaso y **reglas prohibidas**.
-   - Presupuesto (verificar precios reales vía web; nunca asumir gratuidad), conectividad y seguridad base.
-   - Decisiones caras (plataforma, datos, auth, pagos, integraciones).
-   - Alcance v1, exclusiones, reuso y backlog vertical (`≤ 5` ítems/bloque; #1 = esqueleto mínimo).
-   - Estado de identidad visual (`CON MATERIAL`/`SIN MATERIAL`/`PENDIENTE DE ENTREGA`/`NO APLICA`).
-4. **Checkpoint del PRD (Protocolo obligatorio de 2 turnos)**:
-   - **Turno N (texto)**: desglose completo con estados (`CONFIRMADO`/`PROPUESTO`/`PENDIENTE`/`NO APLICA`) y cierre exacto: *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*.
-   - **Turno N+1**: tras ajustes, aprueba vía widget nativo (y ofrece [revision-fresca-prd.md](./references/revision-fresca-prd.md) en modelo `Rápido` **solo si es proyecto complejo**).
-5. **Entorno, modelos y escritura**:
-   - Corre `node <ruta_skill_trabajar>/scripts/detect-env.mjs` y lee **solo** la guía de tu plataforma activa en [agent-template.md](../trabajar/references/agent-template.md).
-   - Traduce los perfiles económicos al catálogo real del entorno (`coordinador`: `Frontera` en diseño/Alto y `Rápido` en rutina; `trabajador`/`tester`: `Rápido`; `explorador`: `Ligero`; `revisor`: `Rápido` en Bajo/Medio y `Frontera` solo en Alto) y deja al usuario confirmar/ajustar en widget.
-   - Escribe `docs/PRD.md` ([prd-template.md](./assets/prd-template.md)), `AGENTS.md` ([agents-template.md](./assets/agents-template.md)), `MEMORY.md` ([memory-template.md](./assets/memory-template.md)), `tasks/.gitkeep` y los 5 agentes validando `tools:` reales (sin pruebas de humo automáticas salvo que el usuario las pida).
-6. **Cierre**: lista archivos, tabla de modelos elegidos, Micro-Tutor claro (sin jerga excesiva), consejo de **abrir chat nuevo para `/esqueleto` (caché limpio)** y widget (`/esqueleto` / `/marca` / pausar).
+2. **Proyecto nuevo vs. existente**:
+   - **Nuevo**: acuerda carpeta/nombre (pregunta abierta). Si la idea es difusa, ordénala en 2–3 caminos (3 líneas c/u) y confirma en widget.
+   - **Existente (Modo Inspección)**: inspecciona en solo lectura estructura, stack, posibles rastros de generadores y corre tests actuales para línea base sin editar nada; pregunta solo lo que el código no responde.
+3. **Entrevista dinámica**: pregunta en widget solo decisiones abiertas y caras (problema, usuarios, reglas prohibidas, presupuesto real verificado vía web si aplica, plataforma/datos/auth/pagos, alcance v1 e identidad visual). Aplica Micro-Tutor breve (2–3 líneas por decisión). Ninguna decisión cara cierra sin confirmación explícita.
+4. **Checkpoint del PRD (2 turnos)**:
+   - **Turno N (texto)**: desglose completo con estados (`CONFIRMADO`/`PROPUESTO`/`PENDIENTE`/`NO APLICA`) y cierre: *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*.
+   - **Turno N+1**: tras ajustes, aprueba en widget.
+5. **Escritura base y equipo mínimo**:
+   - Traduce los perfiles (`Rápido` / `Frontera`) al catálogo real de tu entorno para la sesión principal y los **2 subagentes** (`trabajador` y `revisor`, ver [carriles.md](../trabajar/references/carriles.md)) y confirma en widget.
+   - Genera `docs/PRD.md` ([prd-template.md](./assets/prd-template.md)), `AGENTS.md` ([agents-template.md](./assets/agents-template.md)), `MEMORY.md` ([memory-template.md](./assets/memory-template.md)), `tasks/.gitkeep` y los 2 subagentes con `tools:` reales verificadas.
+   - Pregunta en widget: `(Recomendada) Seguir con Stack y Arnés (Fase 2)` / `Definir marca (/marca)` / `Pausar aquí`.
 
-## Modo Inspección (Proyecto Existente)
+## Fase 2 — Stack, Esqueleto y Arnés en 1 Comando
 
-1. Ejecuta en solo lectura `detect-env.mjs` y `audit-generators.mjs` ([auditoria-rastros-generadores.md](./references/auditoria-rastros-generadores.md)); corre tests actuales para línea base sin editar nada.
-2. Resume hallazgos y tabla `🟢/🟡/🔴`; pregunta solo lo que el código no responde (problema, alcance v1, presupuesto, seguridad, marca).
-3. Aplica Checkpoint PRD (2 turnos) + Paso 5, reconstruye `docs/PRD.md` (`Origen: reconstruida por inspección`), `AGENTS.md`, `MEMORY.md` y los 5 agentes, y cierra con widget (`/trabajar` limpieza 🟢 / `/esqueleto` / pausar).
+1. **Stack y costos**: verifica versiones LTS/costos vigentes si aplica, entrega **2–3 opciones** con pros, contras, costos y seguridad en 1 turno escaneable + Micro-Tutor breve, y decide en widget. Si tiene UI y falta `docs/MARCA.md`, pregunta si pausar para `/marca` o seguir con tema neutro.
+2. **Scaffolding + Arnés**:
+   - Ejecuta `git init` si falta y pregunta si conectar remoto ahora o seguir local.
+   - Genera esqueleto mínimo funcional (sin capas prematuras) + `.env.example` + runner de tests.
+   - Pregunta si instala hook nativo del entorno y corre **1 comando**:
+     ```bash
+     node <ruta_skill_trabajar>/scripts/esqueleto-init.mjs --env <antigravity|claude|opencode|codex|generic> [--native-hook] --apply-git
+     ```
+     *(Copia los scripts `.mjs`, instala hooks Git `pre-commit`/`commit-msg`, crea `REVIEW.md`, actualiza `.gitignore`/`.gitattributes`, aplica identidad `gh` y verifica `guard-pretool.mjs`).*
+3. **Verificación y cierre**: corre instalación → build → test humo → `git-identidad.mjs --check` → humo app. Actualiza `docs/PRD.md` (§ 6), `AGENTS.md` (comandos reales) y `MEMORY.md`; comitea con `git-identidad.mjs --commit`; entrega reporte compacto + consejo de abrir chat nuevo para `/trabajar` + widget (`push` / `/trabajar` / pausar).
