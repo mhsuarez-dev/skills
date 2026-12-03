@@ -1,6 +1,6 @@
 # Revisión Fresca de la PRD — `/arrancar` (Opcional)
 
-Pasada adversarial opcional (recomendada solo en proyectos complejos o con integraciones/seguridad críticas; **omitir en proyectos simples** para ahorrar cuota). La ejecuta un subagente de solo lectura (`flash` por defecto; `pro` solo si hay alto riesgo) recibiendo **únicamente `docs/PRD.md`**, sin historial de chat.
+Pasada adversarial opcional (recomendada solo en proyectos complejos o con integraciones/seguridad críticas; **omitir en proyectos simples** para ahorrar tokens). La ejecuta un subagente de solo lectura (modelo `Rápido` por defecto; `Frontera` solo si hay alto riesgo) recibiendo **únicamente `docs/PRD.md`**, sin historial de chat.
 
 ## Mandato y Salida
 Audita: 1) supuestos sin evidencia (precios/límites), 2) huecos funcionales y reglas prohibidas ausentes, 3) contradicciones entre alcance, presupuesto y decisiones caras, 4) ambigüedades operativas.

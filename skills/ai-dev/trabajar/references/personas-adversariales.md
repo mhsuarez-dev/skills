@@ -2,7 +2,7 @@
 
 Objetivo: detectar fallos antes de programar, **sin inflar tests ni lanzar subagentes innecesarios**:
 - **Riesgo `Rápido` / `Medio`**: el propio `coordinador` aplica en línea el checklist de **Lector Ingenuo** + **Saboteador** sobre `spec.md`, y luego **Cazador de Bordes** + **Saboteador** al proponer los tests (**0 subagentes extra**).
-- **Riesgo `Alto`**: delega en subagente de solo lectura con contexto limpio (modelo `revisor` `pro`, recibiendo solo `spec.md`/`plan.md` sin historial) usando las **4 personas**.
+- **Riesgo `Alto`**: delega en subagente de solo lectura con contexto limpio (modelo `revisor` `Frontera` de `AGENTS.md`, recibiendo solo `spec.md`/`plan.md` sin historial) usando las **4 personas**.
 
 ## Las 4 Personas
 1. **Cazador de Bordes** *(Rápido/Medio/Alto)*: vacíos, nulos, cero, duplicados, doble envío, `mín-1 / mín / máx / máx+1`.

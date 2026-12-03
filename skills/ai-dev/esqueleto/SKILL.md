@@ -14,14 +14,14 @@ metadata:
 
 Reglas base: [reglas.md](../trabajar/references/reglas.md). Nunca auto-encadena `/trabajar`. Requiere `docs/PRD.md` (si es externo, audítalo contra [checklist-descubrimiento.md](../arrancar/references/checklist-descubrimiento.md)).
 
-> **Ahorro de cuota**: la fase de copia y verificación puede correr con sesión en **Flash**.
+> **Ahorro de cuota**: la fase de copia y verificación puede correr con sesión en modelo **Rápido / Económico**.
 
 ## Flujo
 
 1. **Entorno (1 comando)**: corre `node <ruta_skill_trabajar>/scripts/detect-env.mjs` y verifica `git`, `gh`, **Node `>= 20`** y runtime del stack. Si falta algo, guía 1 comando por vez.
 2. **Restricciones y Stack ([matriz-stack.md](./references/matriz-stack.md))**:
    - Resume en 1 línea por ítem las restricciones de `docs/PRD.md` y resuelve incógnitas con widget nativo.
-   - Verifica versiones LTS y costos vigentes (delega en `explorador` `flash_lite` solo si requiere varias consultas web) y guárdalos en `docs/PRD.md` para no re-consultar después.
+   - Verifica versiones LTS y costos vigentes (delega en `explorador` con su modelo `Ligero` de `AGENTS.md` solo si requiere varias consultas web) y guárdalos en `docs/PRD.md` para no re-consultar después.
    - Entrega en **1 turno escaneable**: tabla puntuada `/60` (2–3 opciones) + costos + tabla breve de seguridad + Micro-Tutor claro (2–3 líneas por pieza), y pregunta elección en widget.
 3. **Identidad visual**: si tiene UI y falta `docs/MARCA.md`, pregunta en widget si pausar para `/marca` o seguir con tema neutro.
 4. **Scaffolding + Arnés unificado**:

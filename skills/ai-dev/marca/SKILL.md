@@ -12,7 +12,7 @@ metadata:
 
 # `/marca` — Identidad Visual Documentada
 
-Produce únicamente `docs/MARCA.md`, activos en `docs/marca/` y enlaces en `AGENTS.md`/`PRD.md`/`MEMORY.md` — **cero código ni estilos de la app**. *(Puede ejecutarse en sesión **Flash**).* Reglas base: [reglas.md](../trabajar/references/reglas.md).
+Produce únicamente `docs/MARCA.md`, activos en `docs/marca/` y enlaces en `AGENTS.md`/`PRD.md`/`MEMORY.md` — **cero código ni estilos de la app**. *(Puede ejecutarse en sesión con modelo **Rápido / Económico**).* Reglas base: [reglas.md](../trabajar/references/reglas.md).
 
 ## Reglas Propias
 - **Jerarquía**: el material del usuario (manual, logo, HEX) es ley; lo faltante nace `PENDIENTE`/`PROVISIONAL`, y todo color muestreado nace `EXTRAÍDO` hasta confirmación.

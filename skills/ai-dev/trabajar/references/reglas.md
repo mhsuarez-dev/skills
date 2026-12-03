@@ -17,7 +17,7 @@ SSOT de las 6 skills. Plataformas y modelos: [agent-template.md](./agent-templat
 
 ## 4. Delegación, Caché y Economía de Tokens
 - **Prefijo estable**: pasa modelo/rol de `AGENTS.md` ordenando el prompt **estático primero, dinámico al final** (`Rol/reglas → Spec/Plan congelados → Diff/errores`).
-- **Reutilización caliente**: ante ajustes del mismo bloque, continúa el `trabajador` activo (`send_message`) para conservar caché; usa contexto limpio solo al cambiar de rol o en `/revisar`.
+- **Reutilización caliente**: ante ajustes del mismo bloque, continúa el `trabajador` activo si el entorno soporta mensajería de subagente para conservar caché; usa contexto limpio solo al cambiar de rol o en `/revisar`.
 - **Scripts antes que LLM**: usa `context-snapshot.mjs`, `detect-env.mjs`, `audit-generators.mjs`, `esqueleto-init.mjs`, `init-feature.mjs` y `revisar-bundle.mjs` antes que lecturas manuales.
-- **Higiene**: `StartLine`/`EndLine` en archivos > 150 líneas; flags compactos (`--reporter=dot`, `tail -n 30`, `git diff --stat`); edita `MEMORY.md`/`plan.md` en 1 lote al cierre.
+- **Higiene**: lectura por rango de líneas en archivos > 150 líneas; flags compactos (`--reporter=dot`, `tail -n 30`, `git diff --stat`); edita `MEMORY.md`/`plan.md` en 1 lote al cierre.
 - **Regla 2ª vez**: 1ª vez → `PRD.md`; 2ª vez → 1 línea en `AGENTS.md` y consultar promoción a `~/.ai-dev/APRENDIZAJES.md`.

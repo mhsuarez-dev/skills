@@ -162,6 +162,20 @@ assertCheck(
   brokenLinks.length === 0 ? `${allAiDevMd.length} docs, 0 rotos` : `Rotos: ${brokenLinks.join("; ")}`
 );
 
+const platformBiasHits = [];
+for (const md of allAiDevMd) {
+  const rel = path.relative(aiDevRoot, md).replace(/\\/g, "/");
+  if (rel.startsWith("trabajar/references/platforms/") || rel === "arrancar/assets/aprendizajes-template.md") continue;
+  const raw = fs.readFileSync(md, "utf8");
+  const m = raw.match(/\b(flash_lite|flash|pro|opus|sonnet|haiku|send_message)\b/i);
+  if (m) platformBiasHits.push(`${rel} (${m[1]})`);
+}
+assertCheck(
+  "Agnosticismo de modelos/tools en docs comunes de ai-dev",
+  platformBiasHits.length === 0,
+  platformBiasHits.length === 0 ? "0 acoplamientos fuera de platforms/" : `Detectados: ${platformBiasHits.join(", ")}`
+);
+
 const approxTokens = Math.round(aiDevDescChars / 4);
 assertCheck(
   "Presupuesto estricto Capa 1 ai-dev <= 1300 chars",

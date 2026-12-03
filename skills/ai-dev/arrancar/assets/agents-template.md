@@ -1,6 +1,6 @@
 # AGENTS.md — [Nombre del Proyecto]
 
-> [1 línea: qué hace, stack y sesión sugerida (Flash: /estado, /marca, Directo, Rápido; Pro: diseño y Alto).]
+> [1 línea: qué hace, stack y sesión sugerida (modelo Rápido: /estado, /marca, Directo, Rápido; Frontera: diseño y Alto).]
 
 ## Comandos (`<ruta>` = `.agents/scripts` | `.claude/scripts` | `scripts`)
 - **Dev / Build / Lint**: `[dev]` · `[build]` · `[lint]`
@@ -13,9 +13,9 @@
 ## Equipo y Modelos (`[ruta nativa]`)
 | Rol | Modelo / Tier | Uso |
 | :--- | :--- | :--- |
-| `coordinador` | `[Pro en diseño/Alto; Flash en rutina]` | Sesión principal |
-| `trabajador` / `tester` | `[flash]` / `[flash; Pro en Alto]` | Impl. (hook bloquea tests) / Tests |
-| `explorador` / `revisor` | `[flash_lite]` / `[flash; Pro en Alto]` | Barridos grandes / `/revisar` |
+| `coordinador` | `[Frontera en diseño/Alto; Rápido en rutina]` | Sesión principal |
+| `trabajador` / `tester` | `[Rápido]` / `[Rápido; Frontera en Alto]` | Impl. (hook bloquea tests) / Tests |
+| `explorador` / `revisor` | `[Ligero]` / `[Rápido; Frontera en Alto]` | Barridos grandes / `/revisar` |
 
 ## Reglas Duras
 1. Cero lectura/commit de `.env*` o secretos; commits/`push` vía `git-identidad.mjs` (`push` con permiso explícito).

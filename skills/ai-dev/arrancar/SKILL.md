@@ -28,12 +28,12 @@ Entregables: `docs/PRD.md`, `AGENTS.md` (≤ 25 líneas), `MEMORY.md`, `tasks/.g
    - Estado de identidad visual (`CON MATERIAL`/`SIN MATERIAL`/`PENDIENTE DE ENTREGA`/`NO APLICA`).
 4. **Checkpoint del PRD (Protocolo obligatorio de 2 turnos)**:
    - **Turno N (texto)**: desglose completo con estados (`CONFIRMADO`/`PROPUESTO`/`PENDIENTE`/`NO APLICA`) y cierre exacto: *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*.
-   - **Turno N+1**: tras ajustes, aprueba vía widget nativo (y ofrece [revision-fresca-prd.md](./references/revision-fresca-prd.md) en `flash` **solo si es proyecto complejo**).
+   - **Turno N+1**: tras ajustes, aprueba vía widget nativo (y ofrece [revision-fresca-prd.md](./references/revision-fresca-prd.md) en modelo `Rápido` **solo si es proyecto complejo**).
 5. **Entorno, modelos y escritura**:
-   - Corre `node <ruta_skill_trabajar>/scripts/detect-env.mjs` y lee **solo** la guía de tu plataforma en [agent-template.md](../trabajar/references/agent-template.md).
-   - Propón la tabla económica (`coordinador` Pro en diseño/Alto y Flash en rutina; `trabajador`/`tester` `flash`; `explorador` `flash_lite`; `revisor` `flash` en Bajo/Medio y `pro` solo en Alto) y deja al usuario confirmar/ajustar en widget.
+   - Corre `node <ruta_skill_trabajar>/scripts/detect-env.mjs` y lee **solo** la guía de tu plataforma activa en [agent-template.md](../trabajar/references/agent-template.md).
+   - Traduce los perfiles económicos al catálogo real del entorno (`coordinador`: `Frontera` en diseño/Alto y `Rápido` en rutina; `trabajador`/`tester`: `Rápido`; `explorador`: `Ligero`; `revisor`: `Rápido` en Bajo/Medio y `Frontera` solo en Alto) y deja al usuario confirmar/ajustar en widget.
    - Escribe `docs/PRD.md` ([prd-template.md](./assets/prd-template.md)), `AGENTS.md` ([agents-template.md](./assets/agents-template.md)), `MEMORY.md` ([memory-template.md](./assets/memory-template.md)), `tasks/.gitkeep` y los 5 agentes validando `tools:` reales (sin pruebas de humo automáticas salvo que el usuario las pida).
-6. **Cierre**: lista archivos, tabla de modelos, Micro-Tutor claro (sin tecnicismos gratuitos), consejo de **abrir chat nuevo para `/esqueleto` (caché limpio)** y widget (`/esqueleto` / `/marca` / pausar).
+6. **Cierre**: lista archivos, tabla de modelos elegidos, Micro-Tutor claro (sin jerga excesiva), consejo de **abrir chat nuevo para `/esqueleto` (caché limpio)** y widget (`/esqueleto` / `/marca` / pausar).
 
 ## Modo Inspección (Proyecto Existente)
 
