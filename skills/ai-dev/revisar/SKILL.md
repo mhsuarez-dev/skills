@@ -30,10 +30,11 @@ Se revisa un bloque/rango por vez. Reglas base: [reglas.md](../trabajar/referenc
    - `≥ 1 🔴 Bloqueante` → **`RECHAZADO`**.
    - `0 🔴` y `≥ 1 🟡 Atención` → **`APROBADO CON OBSERVACIONES`**.
    - `0 🔴` y `0 🟡` → **`APROBADO`**.
-   - **Máximo 5 `🟢 Nit`** visibles (resto solo como conteo; ignorar generados y linter).
+   - **Máximo 5 `🟢 Nit`** visibles numerados (`N1..N5`), explicando en 1 línea llana qué mejora cada uno (el resto solo como conteo; ignorar generados y linter). **Nunca se aprueban en automático.**
 
 ## 3. Cierre, Correcciones y Hito / Puerta 1.0
 - Registra veredicto en `plan.md` y `MEMORY.md`. Explica cada `🔴`/`🟡` en lenguaje llano + Micro-Tutor compacto (qué pasó, por qué importa, cómo evitarlo). Aplica Regla de la 2ª vez.
-- **Correcciones**: se corrige en `/trabajar` y el `revisor` verifica **solo** el hallazgo + diff de corrección. Diferidas en `MEMORY.md`.
+- **Decisión en widget (sin escribir a mano)**: si hay `🔴`/`🟡`, pregunta acción sobre observaciones. Si hay `🟢 Nit` visibles, incluye en la misma llamada una pregunta **múltiple** con `(Recomendada) Omitir Nits` y cada `N1..N5` corto (≤ 6–8 palabras) para marcar cuáles sí aplicar.
+- **Correcciones**: lo aprobado (`🔴`/`🟡` y/o Nits marcados) se aplica en `/trabajar` (solo Nits cosméticos → carril `Directo`), y el `revisor` verifica solo lo corregido. Las `🟡` diferidas se anotan en `MEMORY.md`.
 - **Hito / `push`** ([versionado.md](../trabajar/references/versionado.md)): calcula SemVer desde `MEMORY.md`, confirma en widget (hito+tag+`push` / solo `push` / diferir) y ejecuta `git-identidad.mjs --commit` + `git tag vX.Y.Z` + `--push --follow-tags`.
 - **Puerta de 1.0** *(checklist final para pasar de beta `0.x` a versión estable `1.0.0`)*: alcance v1 completo, suite verde con `PASA`, auditoría `Alto` aprobada (`Frontera`), uso real sin fallos críticos y cero diferidas pendientes.

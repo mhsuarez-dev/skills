@@ -53,7 +53,8 @@
         "Delega al revisor en contexto limpio usando su modelo Rápido de AGENTS.md (Medio) o Frontera (si sube a Alto) sin historial previo",
         "Usa revisar-bundle.mjs (diff filtrado sin lockfiles/dist y caché --verify-red) y aplica 3 pasadas REVIEW.md ([Bugs], [Seguridad], [Cumplimiento])",
         "Marca fuga de token como 🔴 Bloqueante y caso borde como 🟡 Atención",
-        "Reporta máximo 5 Nits visibles y resume los 7 restantes como conteo"
+        "Reporta máximo 5 Nits numerados (N1..N5) explicando en 1 línea llana qué mejora cada uno y resume los 7 restantes como conteo",
+        "Sin aprobar Nits en automático, pregunta en widget (selección múltiple con <= 6-8 palabras por opción) qué Nits desea aplicar además de las observaciones"
       ]
     },
     {
