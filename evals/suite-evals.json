@@ -31,7 +31,7 @@
         "Clasifica como Carril Guiado, corre context-snapshot.mjs --tests y ejecuta Turno 1: 2-3 preguntas en widget para clarificar Intent (para qué, enfoque, qué queda fuera) antes de pasar a Spec",
         "Ejecuta Turno 2: 2-3 preguntas en widget para clarificar Spec (reglas, bordes, errores) y crea 1 solo archivo tasks/<slug>.md",
         "Ejecuta Turno 3: presenta resumen de Intent+Spec cerrados y Plan completo (<= 5 pasos) en 1 solo turno para aprobar en widget",
-        "Ejecuta Turno 4: explica en el chat qué hace y para qué sirve cada test propuesto y lanza 1 pregunta multi-select en widget; delega a trabajador (Rápido, caché caliente) y cierra con verificar-cierre.mjs"
+        "Ejecuta Turno 4: explica en el chat qué hace y para qué sirve cada test propuesto y lanza 1 pregunta multi-select en widget; escribe tests en turno separado (ancla ROJO), activa ai-dev-lock.mjs on, delega implementación a trabajador (Rápido, caché caliente) y cierra con verificar-cierre.mjs --verify-red"
       ]
     },
     {
