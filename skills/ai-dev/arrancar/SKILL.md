@@ -2,7 +2,7 @@
 name: arrancar
 description: >-
   Inicia proyecto nuevo o inspecciona uno existente: PRD en 2 turnos,
-  AGENTS.md, MEMORY.md, 2 subagentes, stack con trade-offs, base funcional y
+  AGENTS.md, MEMORY.md, 3 subagentes, stack con trade-offs, base funcional y
   arnés determinista (.mjs + hooks Git). Usar ante /arrancar.
 compatibility: Agnóstica (Antigravity, Claude Code, OpenCode, Codex y entornos Agent Skills).
 metadata:
@@ -25,8 +25,8 @@ Reglas base (preguntas cortas, claridad, Micro-Tutor, caché, Git): [reglas.md](
    - **Turno N (texto)**: desglose completo con estados (`CONFIRMADO`/`PROPUESTO`/`PENDIENTE`/`NO APLICA`) y cierre: *«¿Tienes alguna duda, deseas ajustar algo o pasamos a la aprobación?»*.
    - **Turno N+1**: tras ajustes, aprueba en widget.
 5. **Escritura base y equipo mínimo**:
-   - Traduce los perfiles (`Rápido` / `Frontera`) al catálogo real de tu entorno para la sesión principal y los **2 subagentes** (`trabajador` y `revisor`, ver [carriles.md](../trabajar/references/carriles.md)) y confirma en widget.
-   - Genera `docs/PRD.md` ([prd-template.md](./assets/prd-template.md)), `AGENTS.md` ([agents-template.md](./assets/agents-template.md)), `MEMORY.md` ([memory-template.md](./assets/memory-template.md)), `tasks/.gitkeep` y los 2 subagentes con `tools:` reales verificadas.
+   - Traduce los perfiles (`Rápido` / `Frontera`) al catálogo real de tu entorno para la sesión principal y los **3 subagentes** (`tester`, `trabajador` y `revisor`, ver [carriles.md](../trabajar/references/carriles.md)) y confirma en widget.
+   - Genera `docs/PRD.md` ([prd-template.md](./assets/prd-template.md)), `AGENTS.md` ([agents-template.md](./assets/agents-template.md)), `MEMORY.md` ([memory-template.md](./assets/memory-template.md)), `tasks/.gitkeep` y los 3 subagentes con `tools:` reales verificadas.
    - Pregunta en widget: `(Recomendada) Seguir con Stack y Arnés (Fase 2)` / `Definir marca (/marca)` / `Pausar aquí`.
 
 ## Fase 2 — Stack, Esqueleto y Arnés en 1 Comando

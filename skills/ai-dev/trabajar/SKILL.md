@@ -2,8 +2,8 @@
 name: trabajar
 description: >-
   Flujo adaptativo en 3 carriles: Directo (cambios menores sin ceremonia),
-  Guiado (2 turnos Intent/Spec, Plan, tests en multi-select con ancla ROJO y
-  candado) y Blindado (riesgo Alto con [ADV] y revisión Frontera).
+  Guiado (2 turnos Intent/Spec, Plan, tests en multi-select con tester limpio y
+  ancla ROJO) y Blindado (riesgo Alto con [ADV] y revisión Frontera).
 compatibility: Agnóstica (Antigravity, Claude Code, OpenCode, Codex y entornos Agent Skills).
 metadata:
   version: "0.2.0-beta"
@@ -41,10 +41,9 @@ Reglas (opciones cortas, claridad + rigor técnico, Micro-Tutor, caché): [regla
 - **En el chat**: lista cada test (`T1..TN`, `[ADV]` en `Blindado`) explicando en lenguaje claro y técnico **qué prueba, cómo funciona y qué fallo evita**.
 - **En el widget**: lanza **1 pregunta multi-select** (`T1: ...`) para elegir cuáles implementar (o ajustar/explicar). Registra elegidos en `G4` de `tasks/<slug>.md`.
 
-### Ejecución Separada (Ancla ROJO + Candado + Caché Caliente)
-*(Nunca escribas tests e implementación en el mismo turno/contexto).*
-1. **Fase A (Tests + Ancla ROJO)**: en turno dedicado (sesión principal o `trabajador` limpio viendo solo `Spec` y tests elegidos), escribe **solo los tests**, confirma **ROJO**, comitea ancla (`test: <slug>`) vía `git-identidad.mjs --commit` y activa `ai-dev-lock.mjs on --anchor <hash>`.
-2. **Fase B (Implementación bajo Candado)**: invoca a `trabajador` en **turno nuevo** (prefijo estable: `Rol/reglas → tasks/<slug>.md → ancla y archivos`) con candado activo (`guard-pretool.mjs` bloquea editar tests) hasta **VERDE** (reutiliza ese `trabajador` ante ajustes para caché caliente). Libera `ai-dev-lock.mjs off`. *(Si se omitieron todos los tests, omite Fase A/B lock y usa `--no-tests`).*
+### Ejecución Separada (`tester` limpio → candado → `trabajador` fresco)
+1. **Fase A (`tester` en contexto limpio)**: invoca a `tester` (`Rápido` en `Guiado`; `Frontera` en `Blindado`) viendo solo `Spec` y tests elegidos. Escribe **únicamente los tests**, confirma **ROJO**, comitea ancla (`test: <slug>`) vía `git-identidad.mjs --commit` y termina. Activa `ai-dev-lock.mjs on --anchor <hash>`.
+2. **Fase B (`trabajador` fresco bajo candado)**: invoca a `trabajador` en conversación nueva sin memoria de Fase A (prefijo estable: `Rol/reglas → tasks/<slug>.md → ancla y archivos`); `guard-pretool.mjs` bloquea editar tests hasta **VERDE** (reutiliza ese `trabajador` solo dentro de Fase B ante ajustes de código). Libera `ai-dev-lock.mjs off`. *(Si se omitieron todos los tests, omite Fase A/candado y usa `--no-tests`).*
 3. **Cierre único**: actualiza `tasks/<slug>.md` (`G4` en `VERDE`), `MEMORY.md` y `AGENTS.md` (Regla 2ª vez), comitea vía `git-identidad.mjs --commit` y corre:
    `node <ruta_scripts>/verificar-cierre.mjs --anchor <hash> --feature tasks/<slug>.md --test-cmd "<cmd>" --verify-red`
 4. Reporte compacto + Micro-Tutor (solo ante concepto nuevo) + widget (`Revisar (/revisar)` / `Cerrar local` / `Cerrar y push`).

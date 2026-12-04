@@ -17,6 +17,6 @@ SSOT de las 4 skills (`arrancar`, `trabajar`, `revisar`, `marca`). Carriles y eq
 
 ## 4. Caché, Subagentes y Economía de Tokens
 - **Prefijo estable**: ordena los prompts **estático primero, dinámico al final** (`Rol/reglas → Spec/Plan congelados → Diff/errores`).
-- **Caché caliente**: reutiliza el `trabajador` activo si el entorno permite continuar subagentes en ajustes del mismo bloque; usa contexto limpio solo en `/revisar`.
+- **Caché caliente (solo Fase B)**: tras arrancar `trabajador` limpio en Fase B, reutilízalo ante ajustes de código del mismo bloque; usa contexto siempre limpio en `tester` (Fase A) y `revisor` (`/revisar`).
 - **Scripts antes que lecturas manuales**: usa `context-snapshot.mjs` para foto de proyecto/estado (sustituye `/estado`), lectura por rango en archivos > 150 líneas y salidas compactas (`--reporter=dot`, `tail -n 30`). Edita `MEMORY.md` en 1 lote al cierre.
 - **Regla 2ª vez**: error repetido 2 veces → 1 línea en `AGENTS.md` (y consulta promoción a `~/.ai-dev/APRENDIZAJES.md`).

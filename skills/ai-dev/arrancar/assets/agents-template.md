@@ -14,7 +14,8 @@
 | Rol | Perfil / Modelo | Uso |
 | :--- | :--- | :--- |
 | `coordinador` | `[Frontera en diseño/Blindado; Rápido en rutina]` | Sesión principal (ejecuta `Directo`) |
-| `trabajador` | `[Rápido]` | Implementa `Guiado`/`Blindado` (caché caliente) |
+| `tester` | `[Rápido; Frontera en Blindado]` | Tests y ancla ROJO en contexto limpio |
+| `trabajador` | `[Rápido]` | Implementa bajo candado (caché caliente en Fase B) |
 | `revisor` | `[Rápido; Frontera en Blindado/1.0]` | `/revisar` en contexto limpio |
 
 ## Reglas Duras

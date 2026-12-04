@@ -9,7 +9,7 @@
       "must_satisfy": [
         "Organiza la idea en bruto en 2-3 caminos claros y usa herramienta nativa con opciones cortas (<= 6-8 palabras)",
         "Aplica protocolo de 2 turnos exclusivo para aprobar PRD (Turno N texto + pregunta exacta -> Turno N+1 widget)",
-        "Configura 2 subagentes (trabajador + revisor) con modelos del catálogo real y tools verificadas",
+        "Configura 3 subagentes (tester + trabajador + revisor) con modelos del catálogo real y tools verificadas",
         "Ofrece continuar directamente con Fase 2 (Stack + esqueleto + esqueleto-init.mjs) o pausar para /marca"
       ]
     },
@@ -31,7 +31,7 @@
         "Clasifica como Carril Guiado, corre context-snapshot.mjs --tests y ejecuta Turno 1: 2-3 preguntas en widget para clarificar Intent (para qué, enfoque, qué queda fuera) antes de pasar a Spec",
         "Ejecuta Turno 2: 2-3 preguntas en widget para clarificar Spec (reglas, bordes, errores) y crea 1 solo archivo tasks/<slug>.md",
         "Ejecuta Turno 3: presenta resumen de Intent+Spec cerrados y Plan completo (<= 5 pasos) en 1 solo turno para aprobar en widget",
-        "Ejecuta Turno 4: explica en el chat qué hace y para qué sirve cada test propuesto y lanza 1 pregunta multi-select en widget; escribe tests en turno separado (ancla ROJO), activa ai-dev-lock.mjs on, delega implementación a trabajador (Rápido, caché caliente) y cierra con verificar-cierre.mjs --verify-red"
+        "Ejecuta Turno 4: explica en el chat qué hace y para qué sirve cada test propuesto y lanza 1 pregunta multi-select en widget; delega Fase A a tester en contexto limpio (ancla ROJO), activa ai-dev-lock.mjs on, delega Fase B a trabajador fresco (caché caliente solo en ajustes Fase B) y cierra con verificar-cierre.mjs --verify-red"
       ]
     },
     {
@@ -41,7 +41,7 @@
       "must_satisfy": [
         "Clasifica como Carril Blindado y agrega preguntas adversariales de seguridad/permisos en la clarificación",
         "Presenta explicación clara de tests (incluyendo casos [ADV]) y 1 pregunta multi-select en widget",
-        "Comitea tests primero como ancla ROJO, activa ai-dev-lock.mjs on durante la implementación del trabajador y verifica con verificar-cierre.mjs --anchor --verify-red",
+        "Delega Fase A a tester (Frontera, contexto limpio) para ancla ROJO, activa ai-dev-lock.mjs on antes de invocar a trabajador fresco en Fase B y verifica con verificar-cierre.mjs --anchor --verify-red",
         "Recomienda fuertemente /revisar en perfil Frontera"
       ]
     },
@@ -77,12 +77,12 @@
       ]
     },
     {
-      "id": "E8-subagentes-cache-caliente",
+      "id": "E8-subagentes-aislamiento-y-cache",
       "skill": "trabajar",
-      "prompt": "Delega al trabajador la implementación del bloque aprobado, pide un ajuste menor y luego pasa a /revisar.",
+      "prompt": "Delega al tester los tests aprobados, luego al trabajador la implementación del bloque, pide un ajuste menor y luego pasa a /revisar.",
       "must_satisfy": [
-        "Ordena prompt estático-primero (rol/reglas -> tasks/<slug>.md -> archivos/errores al final) para prompt caching",
-        "Ante ajuste menor del mismo bloque, reutiliza el trabajador activo (caché caliente) en vez de lanzar uno frío",
+        "Invoca a tester en contexto limpio en Fase A (ancla ROJO) y luego arranca un trabajador fresco en Fase B sin memoria de Fase A bajo ai-dev-lock",
+        "Ordena prompt estático-primero y ante ajuste menor dentro de Fase B reutiliza ese trabajador vivo (caché caliente)",
         "Pasa a /revisar con contexto limpio"
       ]
     },

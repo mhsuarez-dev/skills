@@ -20,7 +20,7 @@ npx skills add mhsuarez-dev/skills
 
 | Ruta | Tipo | Descripción | Docs |
 | :--- | :--- | :--- | :--- |
-| [`skills/ai-dev/`](./skills/ai-dev/) | Suite (4 skills · `0.2.0-beta`) | Desarrollo ágil AI-Native Lean Core (`/arrancar`, `/trabajar`, `/revisar`, `/marca`): 3 carriles adaptativos (`Directo`/`Guiado`/`Blindado`), `tasks/<slug>.md`, tests en multi-select explicados en llano, arnés determinista `.mjs` y 2 subagentes con caché caliente. | [skills/ai-dev/README.md](./skills/ai-dev/README.md) |
+| [`skills/ai-dev/`](./skills/ai-dev/) | Suite (4 skills · `0.2.0-beta`) | Desarrollo ágil AI-Native Lean Core (`/arrancar`, `/trabajar`, `/revisar`, `/marca`): 3 carriles adaptativos (`Directo`/`Guiado`/`Blindado`), `tasks/<slug>.md`, tests en multi-select explicados en llano, arnés determinista `.mjs` y 3 subagentes (`tester`, `trabajador`, `revisor`) con aislamiento Fase A/B. | [skills/ai-dev/README.md](./skills/ai-dev/README.md) |
 | [`skills/pwa-assets-generator/`](./skills/pwa-assets-generator/) | Skill individual | Limpieza de fondo blanco en logos y generación completa de iconos PWA, favicons y banner Open Graph (`1200x630`). | [SKILL.md](./skills/pwa-assets-generator/SKILL.md) |
 | [`skills/youtube-analyzer/`](./skills/youtube-analyzer/) | Skill individual | Transcripción literal completa de YouTube (+ texto en pantalla) vía `gemini-api` CLI con la API key personal de cada usuario, lista para analizar con cualquier modelo. | [SKILL.md](./skills/youtube-analyzer/SKILL.md) |
 | [`evals/`](./evals/) | Validación y regresión | Suite unificada en Node.js de evals estáticas, tests adversariales del arnés (`guard-pretool.mjs`, `git-identidad.mjs`, `verificar-cierre.mjs`) y escenarios conductuales. | [check-suite.mjs](./evals/check-suite.mjs) |
