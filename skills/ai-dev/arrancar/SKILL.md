@@ -34,7 +34,7 @@ Reglas base (preguntas cortas, claridad, Micro-Tutor, caché, Git): [reglas.md](
 1. **Stack y costos**: verifica versiones LTS/costos vigentes si aplica, entrega **2–3 opciones** con pros, contras, costos y seguridad en 1 turno escaneable + Micro-Tutor breve, y decide en widget. Si tiene UI y falta `docs/MARCA.md`, pregunta si pausar para `/marca` o seguir con tema neutro.
 2. **Scaffolding + Arnés**:
    - Ejecuta `git init` si falta y pregunta si conectar remoto ahora o seguir local.
-   - Genera esqueleto mínimo funcional (sin capas prematuras) + `.env.example` + runner de tests.
+   - Genera esqueleto mínimo funcional (sin capas prematuras) + `.env.example` + runner de tests. Si aplica al stack (UI/diseño, docs tipo Context7 o E2E tipo Playwright), sugiere skills/herramientas útiles en widget antes de instalar nada.
    - Pregunta si instala hook nativo del entorno y corre **1 comando**:
      ```bash
      node <ruta_skill_trabajar>/scripts/esqueleto-init.mjs --env <antigravity|claude|opencode|codex|generic> [--native-hook] --apply-git

@@ -3,7 +3,7 @@
 - **Versión**: 0.1.0 · **Fase**: pre-alfa · **Última actualización**: [AAAA-MM-DD]
 - **Origen**: [entrevista inicial | reconstruida por inspección (AAAA-MM-DD)]
 
-> **Documento vivo (tope ~110 líneas)**: Base macro del proyecto y fuente autoritativa de versión/fase. Solo decisiones caras de revertir; el detalle `intent.md → spec.md → plan.md` de cada funcionalidad vive en `tasks/<feature>/`.
+> **Documento vivo (tope ~110 líneas)**: Base macro del proyecto y fuente autoritativa de versión/fase. Solo decisiones caras de revertir; el detalle `Intent → Spec → Plan` de cada funcionalidad vive en `tasks/<slug>.md`.
 
 ## 1. Problema y Usuarios
 

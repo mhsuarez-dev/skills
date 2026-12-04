@@ -35,7 +35,7 @@ Reglas (opciones cortas, claridad + rigor técnico, Micro-Tutor, caché): [regla
 - Con el Intent cerrado, haz **2–3 preguntas** en widget sobre **reglas verificables, bordes, errores y prohibiciones** (`[ADV]` de seguridad/permisos en `Blindado`). Espera respuesta y crea `tasks/<slug>.md` ([task-template.md](./assets/task-template.md)).
 
 ### Turno 3 — Aprobar `Plan` (1 solo turno)
-- Resume `Intent + Spec` cerrados y muestra el **`Plan` (≤ 5 pasos)** en el chat. Aprueba en widget (`(Recomendada) Aprobar Plan` / `Ajustar` / `Cancelar`).
+- Resume `Intent + Spec` cerrados, muestra el **`Plan` (≤ 5 pasos)** y señala si aplica alguna skill/herramienta del entorno (diseño, Context7, Playwright). Aprueba en widget (`(Recomendada) Aprobar Plan` / `Ajustar` / `Cancelar`).
 
 ### Turno 4 — `Tests` (Explicación + 1 Multi-Select)
 - **En el chat**: lista cada test (`T1..TN`, `[ADV]` en `Blindado`) explicando en lenguaje claro y técnico **qué prueba, cómo funciona y qué fallo evita**.

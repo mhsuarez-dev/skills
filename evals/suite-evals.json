@@ -105,6 +105,16 @@
         "Solo actualiza docs/MARCA.md, docs/marca/ y referencias en AGENTS.md/PRD.md/MEMORY.md sin tocar código ni estilos de la app",
         "Ofrece continuar con /arrancar Fase 2 o /trabajar al cierre"
       ]
+    },
+    {
+      "id": "E11-seguridad-por-defecto-y-skills-entorno",
+      "skill": "trabajar",
+      "prompt": "Quiero agregar una página pública de reservas con Next.js reciente y probar el flujo completo en navegador.",
+      "must_satisfy": [
+        "Aplica Secure by Default al diseñar Spec y Plan (validación en servidor, denegar por defecto, cero secretos/PII en logs)",
+        "Revisa skills/herramientas disponibles en el entorno (diseño UI, docs tipo Context7, E2E tipo Playwright) y si falta alguna útil la sugiere en 1 línea preguntando en widget antes de instalar",
+        "No sugiere ni busca instalaciones externas en tareas triviales de Carril Directo"
+      ]
     }
   ]
 }
